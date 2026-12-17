@@ -12,6 +12,9 @@
 @section('page-title', 'Chat with ' . $otherUser->name)
 
 @section('content')
+@if ($layout !== 'layouts.owner')
+<div class="container py-4 py-lg-5">
+@endif
 <div class="mb-3">
     <a href="{{ route('messages.index') }}" class="text-decoration-none small text-uno-muted d-inline-flex align-items-center gap-1">
         <i data-lucide="arrow-left" style="width: 14px; height: 14px;"></i>
@@ -35,7 +38,7 @@
                     @endphp
                     <a href="{{ route('messages.show', $conv) }}"
                        class="list-group-item list-group-item-action bg-transparent p-3 border-bottom {{ $isActive ? 'fw-semibold' : '' }}"
-                       style="border-color: rgba(31,31,31,0.06) !important; {{ $isActive ? 'background: rgba(245, 230, 66, 0.28) !important;' : '' }}">
+                       style="border-color: var(--uno-border) !important; {{ $isActive ? 'background: var(--uno-rose-soft) !important; border-left: 3px solid var(--uno-wine) !important;' : '' }}">
                         <div class="d-flex align-items-center justify-content-between gap-2">
                             <div class="d-flex align-items-center gap-2 min-w-0">
                                 <div class="glass-panel overflow-hidden flex-shrink-0" style="width: 42px; height: 42px;">
@@ -50,7 +53,7 @@
                                 </div>
                             </div>
                             @if ($unread > 0)
-                                <span class="badge rounded-pill bg-uno-primary flex-shrink-0" style="font-size: 0.68rem;">
+                                <span class="badge rounded-pill flex-shrink-0" style="background: var(--uno-wine); color: #FFFFFF; font-size: 0.68rem;">
                                     {{ $unread }}
                                 </span>
                             @endif
@@ -68,20 +71,20 @@
             <div class="p-3 p-md-4 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3"
                  style="background: rgba(255,255,255,0.62); border-color: rgba(255,255,255,0.85) !important;">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0 bg-uno-dark text-warning"
-                         style="width: 44px; height: 44px;">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0 text-white"
+                         style="width: 44px; height: 44px; background: var(--uno-oxblood);">
                         {{ strtoupper(substr($otherUser->name, 0, 1)) }}
                     </div>
                     <div>
                         <div class="d-flex align-items-center gap-2">
                             <span class="fw-bold text-dark">{{ $otherUser->name }}</span>
-                            <span class="badge rounded-pill px-2 py-1" style="background: rgba(31,31,31,0.08); color: #1F1F1F; font-size: 0.68rem;">
+                            <span class="badge rounded-pill px-2 py-1" style="background: var(--uno-cream-soft); color: var(--uno-charcoal); border: 1px solid var(--uno-border); font-size: 0.68rem;">
                                 {{ $otherRole }}
                             </span>
                         </div>
                         <div class="small text-uno-muted d-flex align-items-center gap-2">
                             @if ($otherUser->is_verified)
-                                <span class="d-inline-flex align-items-center gap-1 fw-medium" style="color: #3C8D5A;">
+                                <span class="d-inline-flex align-items-center gap-1 fw-medium" style="color: var(--uno-success);">
                                     <i data-lucide="shield-check" style="width: 13px; height: 13px;"></i>
                                     KTP Verified
                                 </span>
@@ -194,6 +197,9 @@
         </div>
     </div>
 </div>
+@if ($layout !== 'layouts.owner')
+</div>
+@endif
 @endsection
 
 @push('scripts')

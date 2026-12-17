@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Renter;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Booking;
+use App\Models\Category;
 use App\Models\Favorite;
 use App\Models\Item;
 use App\Models\Review;
@@ -26,22 +27,76 @@ class RenterDashboardController extends Controller
             'favorites_count' => Favorite::where('user_id', $renterId)->count(),
         ];
 
-        $recentBookings = Booking::with(['item', 'owner'])
+        $recentBookings = Booking::with(['item.primaryPhoto', 'owner'])
             ->where('renter_id', $renterId)
             ->latest()
             ->take(5)
             ->get();
 
+        $activeBookings = Booking::with(['item.primaryPhoto', 'owner'])
+            ->where('renter_id', $renterId)
+            ->whereIn('status', ['pending', 'approved', 'active'])
+            ->latest()
+            ->take(3)
+            ->get();
+
         $favoriteIds = Favorite::where('user_id', $renterId)->pluck('item_id')->toArray();
 
-        $recommendedItems = Item::with(['category', 'primaryPhoto', 'owner'])
+        $categories = Category::where('is_active', true)
+            ->withCount(['items' => fn ($q) => $q->where('status', 'available')])
+            ->orderByDesc('items_count')
+            ->take(8)
+            ->get();
+
+        $baseItemQuery = fn () => Item::with(['category', 'primaryPhoto', 'owner'])
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews')
             ->where('status', 'available')
-            ->where('owner_id', '!=', $renterId)
+            ->where('owner_id', '!=', $renterId);
+
+        $heroItems = $baseItemQuery()
+            ->prioritizeDefaultArea()
+            ->orderByDesc('views_count')
+            ->take(3)
+            ->get();
+
+        $nearbyItems = $baseItemQuery()
+            ->prioritizeDefaultArea()
+            ->latest()
+            ->take(4)
+            ->get();
+
+        $recommendedItems = $baseItemQuery()
+            ->orderByDesc('reviews_avg_rating')
             ->orderByDesc('views_count')
             ->take(4)
             ->get();
 
-        return view('renter.dashboard', compact('stats', 'recentBookings', 'recommendedItems', 'favoriteIds'));
+        $recentItems = $baseItemQuery()
+            ->latest()
+            ->take(4)
+            ->get();
+
+        $popularItems = $baseItemQuery()
+            ->orderByDesc('views_count')
+            ->take(4)
+            ->get();
+
+        $defaultLocation = config('marketplace.default_location');
+
+        return view('renter.dashboard', compact(
+            'stats',
+            'recentBookings',
+            'activeBookings',
+            'favoriteIds',
+            'categories',
+            'heroItems',
+            'nearbyItems',
+            'recommendedItems',
+            'recentItems',
+            'popularItems',
+            'defaultLocation'
+        ));
     }
 
     public function reviews(Request $request): View
@@ -67,7 +122,34 @@ class RenterDashboardController extends Controller
     {
         $user = $request->user()->load('profile');
 
-        return view('renter.profile.index', compact('user'));
+        $rentalHistory = Booking::with(['item.primaryPhoto', 'owner'])
+            ->where('renter_id', $user->id)
+            ->latest()
+            ->take(6)
+            ->get();
+
+        $reviews = Review::with('item')
+            ->where('reviewer_id', $user->id)
+            ->latest()
+            ->take(6)
+            ->get();
+
+        $recentLogs = ActivityLog::where('user_id', $user->id)
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $favoritesCount = Favorite::where('user_id', $user->id)->count();
+        $completedCount = Booking::where('renter_id', $user->id)->where('status', 'completed')->count();
+
+        return view('renter.profile.index', compact(
+            'user',
+            'rentalHistory',
+            'reviews',
+            'recentLogs',
+            'favoritesCount',
+            'completedCount'
+        ));
     }
 
     public function updateProfile(Request $request): RedirectResponse

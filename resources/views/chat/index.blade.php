@@ -10,6 +10,9 @@
 @section('page-title', 'Messages')
 
 @section('content')
+@if ($layout !== 'layouts.owner')
+<div class="container py-4 py-lg-5">
+@endif
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
     <div>
         <div class="uno-eyebrow mb-1">DIRECT INBOX</div>
@@ -32,7 +35,7 @@
                 @endphp
                 <a href="{{ route('messages.show', $conv) }}"
                    class="list-group-item list-group-item-action bg-transparent p-3 p-md-4 d-flex align-items-center justify-content-between gap-3 border-bottom"
-                   style="border-color: rgba(31,31,31,0.06) !important; {{ $hasUnread ? 'background: rgba(245,230,66,0.16) !important;' : '' }}">
+                   style="border-color: var(--uno-border) !important; {{ $hasUnread ? 'background: var(--uno-rose-soft) !important;' : '' }}">
                     <div class="d-flex align-items-center gap-3 min-w-0">
                         <div class="glass-panel overflow-hidden flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 58px; height: 58px;">
                             @if ($conv->item)
@@ -46,11 +49,11 @@
                             <div class="d-flex align-items-center gap-2 flex-wrap">
                                 <span class="fw-bold text-dark">{{ $otherUser->name }}</span>
                                 @if ($otherUser->is_verified)
-                                    <i data-lucide="shield-check" style="width: 14px; height: 14px; color: #3C8D5A;"></i>
+                                    <i data-lucide="shield-check" style="width: 14px; height: 14px; color: var(--uno-success);"></i>
                                 @endif
                                 <span class="small text-uno-muted">&bull; {{ $conv->item->title ?? 'Item' }}</span>
                                 @if ($hasUnread)
-                                    <span class="badge rounded-pill bg-uno-primary" style="font-size: 0.68rem;">
+                                    <span class="badge rounded-pill" style="background: var(--uno-wine); color: #FFFFFF; font-size: 0.68rem;">
                                         {{ $conv->unread_count }} unread
                                     </span>
                                 @endif
@@ -75,5 +78,8 @@
         </div>
     </div>
     <div class="mt-4">{{ $conversations->links('pagination::bootstrap-5') }}</div>
+@endif
+@if ($layout !== 'layouts.owner')
+</div>
 @endif
 @endsection

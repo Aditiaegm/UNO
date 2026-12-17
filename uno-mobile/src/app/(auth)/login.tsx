@@ -1,4 +1,4 @@
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ArrowRight, Lock, Mail, RotateCcw } from 'lucide-react-native';
 import React, { useState } from 'react';
@@ -24,7 +24,7 @@ import type { NormalizedApiError } from '@/types/api';
 import { validateLoginForm } from '@/utils/validation';
 
 export default function LoginScreen() {
-  const { signIn, resetOnboardingForPreview } = useAuth();
+  const { signIn, resetOnboardingForPreview, sessionNotice } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -49,16 +49,16 @@ export default function LoginScreen() {
     setSubmitting(true);
 
     try {
-      await signIn({
+      const signedInUser = await signIn({
         email: email.trim().toLowerCase(),
         password,
         device_name: `${Platform.OS}-mobile`,
       });
-      setBanner({
-        type: 'success',
-        title: 'Signed in',
-        message: 'Session stored securely. Renter and Owner screens connect in Phase 2.',
-      });
+      if (signedInUser.role === 'admin') {
+        router.replace('/admin-notice');
+      } else {
+        router.replace('/home');
+      }
     } catch (error) {
       const apiError = error as NormalizedApiError;
       if (apiError.errors) {
@@ -96,7 +96,7 @@ export default function LoginScreen() {
           <View style={styles.innerContainer}>
             {/* Top Utility Strip */}
             <View style={styles.headerRow}>
-              <UnoLogo variant="dark" size="sm" showFullName />
+              <UnoLogo variant="horizontal" theme="light" size="sm" showTagline animated />
 
               <Pressable
                 onPress={() => void handleReplayIntro()}
@@ -124,6 +124,8 @@ export default function LoginScreen() {
                   title={banner.title}
                   message={banner.message}
                 />
+              ) : sessionNotice ? (
+                <StatusBanner type="info" title="Session notice" message={sessionNotice} />
               ) : null}
 
               <UnoInput
@@ -167,14 +169,13 @@ export default function LoginScreen() {
               />
 
               <View style={styles.forgotRow}>
-                <Link href="/(auth)/forgot-password" asChild>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Forgot password"
-                    style={styles.forgotButton}>
-                    <Text style={styles.forgotText}>Forgot password?</Text>
-                  </Pressable>
-                </Link>
+                <Pressable
+                  onPress={() => router.push('/(auth)/forgot-password')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Forgot password"
+                  style={({ pressed }) => [styles.forgotButton, pressed && { opacity: 0.7 }]}>
+                  <Text style={styles.forgotText}>Forgot password?</Text>
+                </Pressable>
               </View>
 
               <UnoButton
@@ -182,7 +183,7 @@ export default function LoginScreen() {
                 onPress={() => void handleSubmit()}
                 loading={submitting}
                 variant="primary"
-                icon={<ArrowRight size={18} color={UnoPalette.dark} />}
+                icon={<ArrowRight size={18} color={UnoPalette.white} />}
                 testID="login-submit"
               />
             </View>
@@ -190,14 +191,13 @@ export default function LoginScreen() {
             {/* Footer Switch to Register */}
             <View style={styles.footerCard}>
               <Text style={styles.footerText}>New to U.N.O?</Text>
-              <Link href="/(auth)/register" asChild>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Create a new U.N.O account"
-                  style={({ pressed }) => [styles.registerPill, pressed && styles.registerPillPressed]}>
-                  <Text style={styles.registerPillText}>Create an account</Text>
-                </Pressable>
-              </Link>
+              <Pressable
+                onPress={() => router.push('/(auth)/register')}
+                accessibilityRole="button"
+                accessibilityLabel="Create a new U.N.O account"
+                style={({ pressed }) => [styles.registerPill, pressed && styles.registerPillPressed]}>
+                <Text style={styles.registerPillText}>Create an account</Text>
+              </Pressable>
             </View>
           </View>
         </ScrollView>

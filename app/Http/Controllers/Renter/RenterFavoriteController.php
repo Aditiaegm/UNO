@@ -13,7 +13,11 @@ class RenterFavoriteController extends Controller
 {
     public function index(Request $request): View
     {
-        $favorites = Favorite::with(['item.category', 'item.primaryPhoto'])
+        $favorites = Favorite::with([
+            'item' => fn ($q) => $q->with(['category', 'primaryPhoto', 'owner'])
+                ->withAvg('reviews', 'rating')
+                ->withCount('reviews'),
+        ])
             ->where('user_id', $request->user()->id)
             ->latest()
             ->paginate(12);

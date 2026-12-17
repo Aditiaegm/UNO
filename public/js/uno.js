@@ -95,4 +95,28 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
+
+    // Accessible Password Visibility Toggles
+    document.querySelectorAll('[data-toggle-password]').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const targetId = this.getAttribute('data-toggle-password');
+            const input = targetId ? document.getElementById(targetId) : null;
+            if (!input) return;
+
+            const isHidden = input.getAttribute('type') === 'password';
+            input.setAttribute('type', isHidden ? 'text' : 'password');
+            this.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+        });
+    });
+
+    // Prevent double-submission on auth & action forms
+    document.querySelectorAll('form[data-submit-loading]').forEach(form => {
+        form.addEventListener('submit', function () {
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (!submitBtn || submitBtn.disabled) return;
+            submitBtn.disabled = true;
+            submitBtn.dataset.originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span><span>Processing...</span>';
+        });
+    });
 });

@@ -109,15 +109,15 @@ document.addEventListener('DOMContentLoaded', function () {
                     {
                         label: 'Total Requests',
                         data: @json($performanceChart['bookings']),
-                        backgroundColor: '#F5E642',
-                        borderColor: '#1F1F1F',
+                        backgroundColor: '#762F3E',
+                        borderColor: '#451C27',
                         borderWidth: 1,
                         borderRadius: 6,
                     },
                     {
                         label: 'Completed',
                         data: @json($performanceChart['completed']),
-                        backgroundColor: '#1F1F1F',
+                        backgroundColor: '#C58C83',
                         borderRadius: 6,
                     }
                 ]

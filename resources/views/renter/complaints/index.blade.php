@@ -3,6 +3,11 @@
 @section('title', 'Complaints – U.N.O')
 
 @section('content')
+<div class="container py-4 py-lg-5">
+    <div class="mb-4">
+        <div class="uno-eyebrow mb-1">RESOLUTION CENTER</div>
+        <h1 class="uno-display-lg mb-0">Support &amp; Complaints</h1>
+    </div>
 <div class="row g-4">
     <div class="col-lg-5">
         <div class="uno-card p-4">
@@ -50,38 +55,30 @@
             @if ($complaints->isEmpty())
                 <p class="text-uno-muted small mb-0">No complaints submitted.</p>
             @else
-                <div class="table-responsive">
-                    <table class="table align-middle mb-0">
-                        <thead>
-                            <tr>
-                                <th>Code</th>
-                                <th>Category</th>
-                                <th>Subject</th>
-                                <th>Status</th>
-                                <th>Date</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($complaints as $complaint)
-                                <tr>
-                                    <td class="fw-semibold">{{ $complaint->complaint_code }}</td>
-                                    <td><span class="badge bg-uno-cream text-dark border">{{ $complaint->category_label }}</span></td>
-                                    <td>
-                                        <div class="fw-medium">{{ $complaint->subject }}</div>
-                                        @if ($complaint->resolution_notes)
-                                            <div class="small text-uno-muted">Resolution: {{ $complaint->resolution_notes }}</div>
-                                        @endif
-                                    </td>
-                                    <td><x-status-badge :status="$complaint->status" /></td>
-                                    <td class="small text-uno-muted">{{ $complaint->created_at->format('d M Y') }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                <div class="d-flex flex-column gap-3">
+                    @foreach ($complaints as $complaint)
+                        <div class="p-3 rounded-4 border" style="border-color: var(--uno-border) !important; background: var(--uno-cream-soft);">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <span class="fw-bold small">{{ $complaint->complaint_code }}</span>
+                                    <span class="badge bg-white text-dark border">{{ $complaint->category_label }}</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <x-status-badge :status="$complaint->status" />
+                                    <span class="small text-uno-muted">{{ $complaint->created_at->format('d M Y') }}</span>
+                                </div>
+                            </div>
+                            <div class="fw-semibold small mb-1">{{ $complaint->subject }}</div>
+                            @if ($complaint->resolution_notes)
+                                <div class="small text-uno-muted">Resolution: {{ $complaint->resolution_notes }}</div>
+                            @endif
+                        </div>
+                    @endforeach
                 </div>
             @endif
         </div>
     </div>
+</div>
 </div>
 @endsection
 

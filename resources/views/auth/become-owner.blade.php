@@ -3,6 +3,7 @@
 @section('title', 'Become an Owner – U.N.O')
 
 @section('content')
+<div class="container py-4 py-lg-5">
 <div class="row justify-content-center py-2">
     <div class="col-lg-9">
         <div class="mb-4">
@@ -36,8 +37,8 @@
             </div>
         @else
             @if ($application && $application->status === 'rejected')
-                <div class="alert border border-dark bg-white mb-4" style="border-left: 4px solid #E5483F !important;">
-                    <strong class="small" style="color: #E5483F;">Previous application rejected:</strong>
+                <div class="alert border bg-white mb-4" style="border-left: 4px solid var(--uno-error) !important;">
+                    <strong class="small" style="color: var(--uno-error);">Previous application rejected:</strong>
                     <span class="small">{{ $application->rejection_reason }}</span>
                 </div>
             @endif
@@ -197,6 +198,7 @@
         @endif
     </div>
 </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -210,9 +212,8 @@ document.addEventListener('DOMContentLoaded', function () {
         steps.forEach(s => s.classList.toggle('d-none', parseInt(s.dataset.step, 10) !== num));
         pills.forEach(p => {
             const active = parseInt(p.dataset.step, 10) === num;
-            p.classList.toggle('bg-uno-primary', active);
-            p.classList.toggle('border', active);
-            p.classList.toggle('border-dark', active);
+            p.classList.toggle('bg-uno-oxblood', active);
+            p.classList.toggle('text-white', active);
             p.classList.toggle('text-uno-muted', !active);
         });
     }

@@ -16,10 +16,10 @@
             <input type="email" id="email" name="email" value="{{ old('email') }}" class="form-control" required autofocus>
         </div>
 
-        <button type="submit" class="btn btn-uno-primary w-100 mb-3">Send Reset Link</button>
+        <button type="submit" class="btn btn-uno-primary w-100 mb-3" data-submit-loading="Sending link...">Send Reset Link</button>
 
         <div class="text-center small">
-            <a href="{{ route('login') }}" class="text-uno-primary text-decoration-none">Back to Login</a>
+            <a href="{{ route('login') }}" class="text-uno-wine fw-semibold text-decoration-none">Back to Login</a>
         </div>
     </form>
 @endsection

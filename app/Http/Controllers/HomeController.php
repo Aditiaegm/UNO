@@ -12,13 +12,14 @@ class HomeController extends Controller
     {
         $categories = Category::where('is_active', true)
             ->withCount(['items' => fn ($q) => $q->where('status', 'available')])
-            ->take(8)
+            ->take(9)
             ->get();
 
         $featuredItems = Item::with(['category', 'primaryPhoto', 'owner'])
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')
             ->where('status', 'available')
+            ->prioritizeDefaultArea()
             ->orderByDesc('views_count')
             ->take(4)
             ->get();
@@ -27,6 +28,7 @@ class HomeController extends Controller
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')
             ->where('status', 'available')
+            ->prioritizeDefaultArea()
             ->latest()
             ->take(4)
             ->get();
@@ -35,7 +37,14 @@ class HomeController extends Controller
             ? auth()->user()->favorites()->pluck('item_id')->toArray()
             : [];
 
-        return view('public.home', compact('categories', 'featuredItems', 'newArrivals', 'favoriteIds'));
+        $nearbyCities = Item::where('status', 'available')
+            ->whereNotNull('location_city')
+            ->distinct()
+            ->orderBy('location_city')
+            ->pluck('location_city')
+            ->values();
+
+        return view('public.home', compact('categories', 'featuredItems', 'newArrivals', 'favoriteIds', 'nearbyCities'));
     }
 
     public function about(): View

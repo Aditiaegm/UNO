@@ -21,7 +21,7 @@
         <x-notification-panel />
 
         @if ($mode === 'owner')
-            <span class="badge rounded-pill px-3 py-2 d-none d-md-inline-flex align-items-center gap-1" style="background-color: rgba(245, 230, 66, 0.42); color: #1F1F1F; border: 1px solid rgba(31,31,31,0.12);">
+            <span class="badge rounded-pill px-3 py-2 d-none d-md-inline-flex align-items-center gap-1" style="background-color: var(--uno-rose-soft); color: var(--uno-oxblood); border: 1px solid rgba(118,47,62,0.22);">
                 Owner Mode
             </span>
             @if (auth()->check() && auth()->user()->isRenter())
@@ -32,7 +32,7 @@
                 </form>
             @endif
         @elseif ($mode === 'renter')
-            <span class="badge rounded-pill px-3 py-2 d-none d-md-inline-flex align-items-center gap-1" style="background-color: rgba(255, 255, 255, 0.8); color: #1F1F1F; border: 1px solid rgba(31,31,31,0.12);">
+            <span class="badge rounded-pill px-3 py-2 d-none d-md-inline-flex align-items-center gap-1" style="background-color: var(--uno-cream); color: var(--uno-charcoal); border: 1px solid var(--uno-border);">
                 Renter Mode
             </span>
             @if (auth()->check() && auth()->user()->isOwner())
@@ -45,14 +45,14 @@
                 <a href="{{ route('become-owner.create') }}" class="btn btn-sm btn-uno-primary">Become an Owner</a>
             @endif
         @elseif ($mode === 'admin')
-            <span class="badge rounded-pill px-3 py-2 d-none d-md-inline" style="background-color: #1F1F1F; color: #F5E642;">
+            <span class="badge rounded-pill px-3 py-2 d-none d-md-inline" style="background-color: var(--uno-oxblood); color: #FFFFFF;">
                 Admin
             </span>
         @endif
 
         <div class="dropdown">
             <button class="btn btn-sm btn-uno-outline dropdown-toggle d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
-                <span class="d-inline-flex align-items-center justify-content-center rounded-circle fw-bold" style="width: 22px; height: 22px; font-size: 11px; background-color: #1F1F1F; color: #F5E642;">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-circle fw-bold" style="width: 22px; height: 22px; font-size: 11px; background-color: var(--uno-oxblood); color: var(--uno-rose);">
                     {{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 1)) }}
                 </span>
                 <span class="d-none d-xl-inline">{{ auth()->user()->name ?? 'Account' }}</span>

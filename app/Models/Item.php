@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -22,6 +23,10 @@ class Item extends Model
         'condition',
         'location_city',
         'location_address',
+        'latitude',
+        'longitude',
+        'pickup_location',
+        'location_description',
         'status',
         'min_rental_days',
         'max_rental_days',
@@ -34,7 +39,65 @@ class Item extends Model
         return [
             'price_per_day' => 'decimal:2',
             'deposit_amount' => 'decimal:2',
+            'latitude' => 'float',
+            'longitude' => 'float',
         ];
+    }
+
+    /**
+     * Prioritize listings located in the configured default area (Karawang) first
+     * while keeping listings from other cities searchable and expandable.
+     */
+    public function scopePrioritizeDefaultArea(Builder $query): Builder
+    {
+        $keywords = array_values(array_filter(array_map(
+            fn ($k) => strtolower(trim((string) $k)),
+            config('marketplace.priority_keywords', ['karawang'])
+        )));
+
+        if (empty($keywords)) {
+            return $query;
+        }
+
+        $clauses = [];
+        $bindings = [];
+        foreach ($keywords as $kw) {
+            $clauses[] = "LOWER(COALESCE(location_city, '')) LIKE ?";
+            $bindings[] = '%' . $kw . '%';
+        }
+
+        return $query->orderByRaw('CASE WHEN (' . implode(' OR ', $clauses) . ') THEN 0 ELSE 1 END ASC', $bindings);
+    }
+
+    /**
+     * Restrict queries to listings carrying valid public map coordinates and pickup info.
+     */
+    public function scopeWithValidMapLocation(Builder $query): Builder
+    {
+        return $query
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->whereBetween('latitude', [-90, 90])
+            ->whereBetween('longitude', [-180, 180])
+            ->whereNotNull('pickup_location')
+            ->where('pickup_location', '!=', '');
+    }
+
+    /**
+     * Calculate great-circle distance in kilometers using the numerically stable Haversine formula.
+     */
+    public static function haversineDistanceKm(float $lat1, float $lng1, float $lat2, float $lng2): float
+    {
+        $earthRadiusKm = 6371.0;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLng = deg2rad($lng2 - $lng1);
+
+        $a = sin($dLat / 2) ** 2
+            + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * (sin($dLng / 2) ** 2);
+
+        $c = 2 * asin(min(1.0, sqrt($a)));
+
+        return $earthRadiusKm * $c;
     }
 
     public function owner(): BelongsTo
@@ -124,6 +187,13 @@ class Item extends Model
             'drill' => 'images/products/cordless-drill.jpg',
             'bosch' => 'images/products/cordless-drill.jpg',
             'washer' => 'images/products/cordless-drill.jpg',
+            'vacuum' => 'images/products/suitcase.jpg',
+            'steam' => 'images/products/suitcase.jpg',
+            'cooler' => 'images/products/portable-speaker.jpg',
+            'appliance' => 'images/products/portable-speaker.jpg',
+            'household' => 'images/products/camping-table-set.jpg',
+            'party' => 'images/products/portable-speaker.jpg',
+            'event' => 'images/products/projector.jpg',
             'power station' => 'images/products/cordless-drill.jpg',
             'tool' => 'images/products/cordless-drill.jpg',
             'table' => 'images/products/camping-table-set.jpg',

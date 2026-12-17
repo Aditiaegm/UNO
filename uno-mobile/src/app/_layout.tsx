@@ -30,6 +30,16 @@ export default function RootLayout() {
             <Stack.Screen name="index" options={{ animation: 'none' }} />
             <Stack.Screen name="onboarding" />
             <Stack.Screen name="(auth)" />
+            <Stack.Screen name="(renter)" />
+            <Stack.Screen
+              name="maps"
+              options={{ animation: 'slide_from_bottom' }}
+            />
+            <Stack.Screen
+              name="item/[id]"
+              options={{ animation: 'slide_from_right' }}
+            />
+            <Stack.Screen name="admin-notice" />
           </Stack>
         </AuthProvider>
       </SafeAreaProvider>

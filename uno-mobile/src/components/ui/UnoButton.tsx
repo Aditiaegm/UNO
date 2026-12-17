@@ -33,8 +33,6 @@ interface UnoButtonProps {
   testID?: string;
 }
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
 export function UnoButton({
   title,
   onPress,
@@ -57,69 +55,65 @@ export function UnoButton({
 
   const handlePressIn = () => {
     if (isBlocked || reducedMotion) return;
-    scale.value = withSpring(0.98, { damping: 18, stiffness: 320 });
+    scale.set(withSpring(0.98, { damping: 18, stiffness: 320 }));
   };
 
   const handlePressOut = () => {
     if (reducedMotion) {
-      scale.value = 1;
+      scale.set(1);
       return;
     }
-    scale.value = withSpring(1, { damping: 18, stiffness: 320 });
+    scale.set(withSpring(1, { damping: 18, stiffness: 320 }));
   };
 
-  const containerStyle = [
-    styles.base,
-    fullWidth && styles.fullWidth,
-    variant === 'primary' && styles.primary,
-    variant === 'dark' && styles.dark,
-    variant === 'outline' && styles.outline,
-    variant === 'ghost' && styles.ghost,
-    isBlocked && styles.disabled,
-    style,
-  ];
-
   const textColor =
-    variant === 'dark'
+    variant === 'primary' || variant === 'dark'
       ? UnoPalette.white
       : variant === 'ghost'
         ? UnoPalette.textPrimary
-        : UnoPalette.dark;
+        : UnoPalette.oxblood;
 
   return (
-    <AnimatedPressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? title}
-      accessibilityState={{ disabled: isBlocked, busy: loading }}
-      disabled={isBlocked}
-      onPress={onPress}
-      onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
-      style={({ pressed }) => [
-        ...containerStyle,
-        pressed && !isBlocked && variant === 'primary' && styles.primaryPressed,
-        pressed && !isBlocked && variant === 'outline' && styles.outlinePressed,
-        pressed && !isBlocked && variant === 'dark' && styles.darkPressed,
-        animatedStyle,
-      ]}>
-      {loading ? (
-        <ActivityIndicator size="small" color={textColor} />
-      ) : (
-        <View style={styles.contentRow}>
-          <Text
-            style={[
-              styles.label,
-              variant === 'ghost' && styles.ghostLabel,
-              { color: textColor },
-            ]}
-            numberOfLines={1}>
-            {title}
-          </Text>
-          {icon ? <View style={styles.iconSlot}>{icon}</View> : null}
-        </View>
-      )}
-    </AnimatedPressable>
+    <Animated.View style={[fullWidth && styles.fullWidth, animatedStyle, style]}>
+      <Pressable
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? title}
+        accessibilityState={{ disabled: isBlocked, busy: loading }}
+        disabled={isBlocked}
+        onPress={onPress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        style={({ pressed }) => [
+          styles.base,
+          fullWidth && styles.fullWidth,
+          variant === 'primary' && styles.primary,
+          variant === 'dark' && styles.dark,
+          variant === 'outline' && styles.outline,
+          variant === 'ghost' && styles.ghost,
+          isBlocked && styles.disabled,
+          pressed && !isBlocked && variant === 'primary' && styles.primaryPressed,
+          pressed && !isBlocked && variant === 'outline' && styles.outlinePressed,
+          pressed && !isBlocked && variant === 'dark' && styles.darkPressed,
+        ]}>
+        {loading ? (
+          <ActivityIndicator size="small" color={textColor} />
+        ) : (
+          <View style={styles.contentRow}>
+            <Text
+              style={[
+                styles.label,
+                variant === 'ghost' && styles.ghostLabel,
+                { color: textColor },
+              ]}
+              numberOfLines={1}>
+              {title}
+            </Text>
+            {icon ? <View style={styles.iconSlot}>{icon}</View> : null}
+          </View>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -135,20 +129,20 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   primary: {
-    backgroundColor: UnoPalette.yellow,
+    backgroundColor: UnoPalette.wine,
     borderWidth: 1.5,
-    borderColor: UnoPalette.dark,
+    borderColor: UnoPalette.winePressed,
   },
   primaryPressed: {
-    backgroundColor: UnoPalette.yellowPressed,
+    backgroundColor: UnoPalette.winePressed,
   },
   dark: {
-    backgroundColor: UnoPalette.dark,
+    backgroundColor: UnoPalette.oxblood,
     borderWidth: 1.5,
-    borderColor: UnoPalette.dark,
+    borderColor: UnoPalette.oxblood,
   },
   darkPressed: {
-    backgroundColor: '#303030',
+    backgroundColor: '#5A2734',
   },
   outline: {
     backgroundColor: UnoPalette.white,

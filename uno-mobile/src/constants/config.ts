@@ -29,6 +29,7 @@ export const AppConfig = {
   appName: 'U.N.O',
   tagline: 'Instead of buying it, just use it.',
   apiBaseUrl: rawApiUrl.replace(/\/+$/, ''),
+  apiRootUrl: rawApiUrl.replace(/\/+$/, '').replace(/\/v1$/, ''),
   webBaseUrl:
     process.env.EXPO_PUBLIC_WEB_URL?.trim().replace(/\/+$/, '') ||
     rawApiUrl.replace(/\/api(\/v1)?$/, ''),

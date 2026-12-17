@@ -1,6 +1,5 @@
 import { Platform } from 'react-native';
 
-import '@/global.css';
 import { UnoPalette } from './colors';
 
 export { UnoPalette };
@@ -11,10 +10,10 @@ export const Colors = {
     background: UnoPalette.background,
     surface: UnoPalette.white,
     backgroundElement: UnoPalette.surfaceMuted,
-    backgroundSelected: UnoPalette.yellowSoft,
+    backgroundSelected: UnoPalette.roseSoft,
     textSecondary: UnoPalette.textSecondary,
-    accent: UnoPalette.yellow,
-    inkDark: UnoPalette.dark,
+    accent: UnoPalette.wine,
+    inkDark: UnoPalette.oxblood,
     border: UnoPalette.borderLight,
   },
   // Light-first editorial identity per U.N.O mobile spec;
@@ -24,10 +23,10 @@ export const Colors = {
     background: UnoPalette.background,
     surface: UnoPalette.white,
     backgroundElement: UnoPalette.surfaceMuted,
-    backgroundSelected: UnoPalette.yellowSoft,
+    backgroundSelected: UnoPalette.roseSoft,
     textSecondary: UnoPalette.textSecondary,
-    accent: UnoPalette.yellow,
-    inkDark: UnoPalette.dark,
+    accent: UnoPalette.wine,
+    inkDark: UnoPalette.oxblood,
     border: UnoPalette.borderLight,
   },
 } as const;
@@ -130,7 +129,7 @@ export const Elevation = {
   none: {},
   subtle: Platform.select({
     ios: {
-      shadowColor: '#1F1F1F',
+      shadowColor: '#292326',
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 12,
@@ -142,7 +141,7 @@ export const Elevation = {
   }),
   dock: Platform.select({
     ios: {
-      shadowColor: '#1F1F1F',
+      shadowColor: '#292326',
       shadowOffset: { width: 0, height: 10 },
       shadowOpacity: 0.12,
       shadowRadius: 24,

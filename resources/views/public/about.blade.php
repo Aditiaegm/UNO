@@ -53,7 +53,7 @@
                             <div>
                                 <h6 class="uno-subhead mb-1">Official Contact &amp; Channels</h6>
                                 <p class="small text-uno-muted mb-0">
-                                    Email <a href="mailto:support@uno-rental.id" class="text-dark fw-semibold">support@uno-rental.id</a> | Instagram / X / YouTube: @uno.rental.id
+                                    Email <a href="mailto:support@uno-rental.id" class="text-uno-wine fw-semibold text-decoration-none">support@uno-rental.id</a> &middot; Instagram / X / YouTube: @uno.rental.id
                                 </p>
                             </div>
                             <a href="{{ route('explore') }}" class="btn btn-uno-primary btn-sm">Browse Catalog</a>

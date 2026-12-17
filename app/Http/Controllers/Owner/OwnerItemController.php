@@ -19,10 +19,26 @@ class OwnerItemController extends Controller
 {
     public function index(Request $request): View
     {
-        $items = Item::with(['category', 'primaryPhoto'])
-            ->where('owner_id', $request->user()->id)
-            ->latest()
-            ->paginate(10);
+        $statusFilter = $request->string('status')->toString();
+
+        $query = Item::with(['category', 'primaryPhoto'])
+            ->where('owner_id', $request->user()->id);
+
+        if ($statusFilter === 'archived') {
+            $query->onlyTrashed();
+        } elseif (in_array($statusFilter, ['available', 'unavailable', 'suspended'], true)) {
+            $query->where('status', $statusFilter);
+        }
+
+        if ($request->filled('q')) {
+            $search = trim((string) $request->input('q'));
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('location_city', 'like', "%{$search}%");
+            });
+        }
+
+        $items = $query->latest()->paginate(10)->withQueryString();
 
         return view('owner.items.index', compact('items'));
     }
@@ -45,6 +61,10 @@ class OwnerItemController extends Controller
             'condition' => ['required', 'in:new,like_new,good,fair'],
             'location_city' => ['required', 'string', 'max:100'],
             'location_address' => ['nullable', 'string'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'pickup_location' => ['nullable', 'required_with:latitude,longitude', 'string', 'max:255'],
+            'location_description' => ['nullable', 'string', 'max:255'],
             'min_rental_days' => ['required', 'integer', 'min:1'],
             'max_rental_days' => ['required', 'integer', 'gte:min_rental_days'],
             'rules' => ['nullable', 'string'],
@@ -63,6 +83,10 @@ class OwnerItemController extends Controller
                 'condition' => $validated['condition'],
                 'location_city' => $validated['location_city'],
                 'location_address' => $validated['location_address'] ?? null,
+                'latitude' => isset($validated['latitude']) ? round((float) $validated['latitude'], 7) : null,
+                'longitude' => isset($validated['longitude']) ? round((float) $validated['longitude'], 7) : null,
+                'pickup_location' => $validated['pickup_location'] ?? null,
+                'location_description' => $validated['location_description'] ?? null,
                 'status' => 'available',
                 'min_rental_days' => $validated['min_rental_days'],
                 'max_rental_days' => $validated['max_rental_days'],
@@ -117,6 +141,10 @@ class OwnerItemController extends Controller
             'condition' => ['required', 'in:new,like_new,good,fair'],
             'location_city' => ['required', 'string', 'max:100'],
             'location_address' => ['nullable', 'string'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'pickup_location' => ['nullable', 'required_with:latitude,longitude', 'string', 'max:255'],
+            'location_description' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'in:available,unavailable'],
             'min_rental_days' => ['required', 'integer', 'min:1'],
             'max_rental_days' => ['required', 'integer', 'gte:min_rental_days'],
@@ -133,6 +161,14 @@ class OwnerItemController extends Controller
             'condition' => $validated['condition'],
             'location_city' => $validated['location_city'],
             'location_address' => $validated['location_address'] ?? null,
+            'latitude' => isset($validated['latitude']) ? round((float) $validated['latitude'], 7) : $item->latitude,
+            'longitude' => isset($validated['longitude']) ? round((float) $validated['longitude'], 7) : $item->longitude,
+            'pickup_location' => array_key_exists('pickup_location', $validated) && $validated['pickup_location'] !== null
+                ? $validated['pickup_location']
+                : $item->pickup_location,
+            'location_description' => array_key_exists('location_description', $validated) && $validated['location_description'] !== null
+                ? $validated['location_description']
+                : $item->location_description,
             'status' => $validated['status'],
             'min_rental_days' => $validated['min_rental_days'],
             'max_rental_days' => $validated['max_rental_days'],

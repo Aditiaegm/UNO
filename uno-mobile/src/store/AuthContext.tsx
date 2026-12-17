@@ -12,10 +12,12 @@ interface AuthContextValue {
   isHydrating: boolean;
   isAuthenticated: boolean;
   hasSeenOnboarding: boolean;
+  sessionNotice: string | null;
   completeOnboarding: () => Promise<void>;
   resetOnboardingForPreview: () => Promise<void>;
-  signIn: (payload: LoginPayload) => Promise<void>;
-  register: (payload: RegisterPayload) => Promise<void>;
+  signIn: (payload: LoginPayload) => Promise<MobileUser>;
+  register: (payload: RegisterPayload) => Promise<MobileUser>;
+  refreshSession: () => Promise<MobileUser | null>;
   signOut: () => Promise<void>;
   switchMode: (mode: AccountMode) => Promise<void>;
 }
@@ -26,7 +28,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<MobileUser | null>(null);
   const [activeMode, setActiveMode] = useState<AccountMode>('renter');
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState<boolean>(false);
+  const [sessionNotice, setSessionNotice] = useState<string | null>(null);
   const [isHydrating, setIsHydrating] = useState<boolean>(true);
+
+  const resolveModeForUser = useCallback(
+    (nextUser: MobileUser, preferred?: AccountMode | null): AccountMode => {
+      if (preferred === 'owner' && (nextUser.role === 'owner' || nextUser.roles?.includes('owner'))) {
+        return 'owner';
+      }
+      if (preferred === 'renter') {
+        return 'renter';
+      }
+      return nextUser.active_mode ?? (nextUser.role === 'owner' ? 'owner' : 'renter');
+    },
+    []
+  );
 
   const bootstrapSession = useCallback(async () => {
     try {
@@ -42,13 +58,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setActiveMode(storedMode);
       }
 
-      if (storedToken && storedUser) {
+      if (!storedToken) {
+        await mobileStorage.clearUser();
+        setUser(null);
+        return;
+      }
+
+      if (storedUser) {
         setUser(storedUser);
+        setActiveMode(resolveModeForUser(storedUser, storedMode));
+      }
+
+      try {
+        const res = await authApi.me();
+        const freshUser = res.data;
+        const resolved = resolveModeForUser(freshUser, storedMode);
+        await Promise.all([
+          mobileStorage.saveUser(freshUser),
+          mobileStorage.setActiveMode(resolved),
+        ]);
+        setUser(freshUser);
+        setActiveMode(resolved);
+        setSessionNotice(null);
+      } catch (err) {
+        const apiError = err as NormalizedApiError;
+        if (apiError.isUnauthorized || apiError.status === 403) {
+          await mobileStorage.clearSession();
+          setUser(null);
+          setActiveMode('renter');
+          setSessionNotice(apiError.message);
+        } else if (apiError.isNetworkError && storedUser) {
+          setSessionNotice('Offline mode: showing saved session details.');
+        }
       }
     } finally {
       setIsHydrating(false);
     }
-  }, []);
+  }, [resolveModeForUser]);
 
   useEffect(() => {
     void bootstrapSession();
@@ -56,6 +102,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const unsubscribe = subscribeUnauthorized(() => {
       setUser(null);
       setActiveMode('renter');
+      setSessionNotice('Your session expired. Please sign in again.');
     });
 
     return unsubscribe;
@@ -71,35 +118,54 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setHasSeenOnboarding(false);
   }, []);
 
-  const persistSession = useCallback(async (token: string, nextUser: MobileUser) => {
-    const resolvedMode: AccountMode =
-      nextUser.active_mode ?? (nextUser.role === 'owner' ? 'owner' : 'renter');
+  const persistSession = useCallback(
+    async (token: string, nextUser: MobileUser): Promise<MobileUser> => {
+      const resolvedMode = resolveModeForUser(nextUser);
 
-    await Promise.all([
-      mobileStorage.saveAuthToken(token),
-      mobileStorage.saveUser(nextUser),
-      mobileStorage.setActiveMode(resolvedMode),
-    ]);
+      await Promise.all([
+        mobileStorage.saveAuthToken(token),
+        mobileStorage.saveUser(nextUser),
+        mobileStorage.setActiveMode(resolvedMode),
+      ]);
 
-    setUser(nextUser);
-    setActiveMode(resolvedMode);
-  }, []);
+      setUser(nextUser);
+      setActiveMode(resolvedMode);
+      setSessionNotice(null);
+      return nextUser;
+    },
+    [resolveModeForUser]
+  );
 
   const signIn = useCallback(
-    async (payload: LoginPayload) => {
+    async (payload: LoginPayload): Promise<MobileUser> => {
       const res = await authApi.login(payload);
-      await persistSession(res.data.token, res.data.user);
+      return persistSession(res.data.token, res.data.user);
     },
     [persistSession]
   );
 
   const register = useCallback(
-    async (payload: RegisterPayload) => {
+    async (payload: RegisterPayload): Promise<MobileUser> => {
       const res = await authApi.register(payload);
-      await persistSession(res.data.token, res.data.user);
+      return persistSession(res.data.token, res.data.user);
     },
     [persistSession]
   );
+
+  const refreshSession = useCallback(async (): Promise<MobileUser | null> => {
+    try {
+      const res = await authApi.me();
+      const freshUser = res.data;
+      const resolved = resolveModeForUser(freshUser, activeMode);
+      await mobileStorage.saveUser(freshUser);
+      setUser(freshUser);
+      setActiveMode(resolved);
+      setSessionNotice(null);
+      return freshUser;
+    } catch {
+      return null;
+    }
+  }, [activeMode, resolveModeForUser]);
 
   const signOut = useCallback(async () => {
     try {
@@ -113,13 +179,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await mobileStorage.clearSession();
       setUser(null);
       setActiveMode('renter');
+      setSessionNotice(null);
     }
   }, []);
 
   const switchMode = useCallback(
     async (mode: AccountMode) => {
-      await mobileStorage.setActiveMode(mode);
-      setActiveMode(mode);
+      const res = await authApi.switchMode(mode);
+      const nextMode = res.data.active_mode;
+      await mobileStorage.setActiveMode(nextMode);
+      setActiveMode(nextMode);
     },
     []
   );
@@ -132,10 +201,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isHydrating,
         isAuthenticated: Boolean(user),
         hasSeenOnboarding,
+        sessionNotice,
         completeOnboarding,
         resetOnboardingForPreview,
         signIn,
         register,
+        refreshSession,
         signOut,
         switchMode,
       }}>

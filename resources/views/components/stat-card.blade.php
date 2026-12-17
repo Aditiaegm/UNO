@@ -10,7 +10,7 @@
             @endif
         </div>
         <div class="p-2 d-inline-flex align-items-center justify-content-center"
-             style="background-color: #F5E642; color: #1F1F1F; border: 1px solid rgba(31,31,31,0.12); border-radius: 12px; box-shadow: 0 4px 12px rgba(245,230,66,0.32);">
+             style="background-color: var(--uno-rose-soft); color: var(--uno-oxblood); border: 1px solid rgba(118, 47, 62, 0.20); border-radius: 12px;">
             @if ($lucide)
                 <i data-lucide="{{ $lucide }}"></i>
             @else

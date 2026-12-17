@@ -17,6 +17,7 @@ import { authApi } from '@/api/auth';
 import { StatusBanner } from '@/components/ui/StatusBanner';
 import { UnoButton } from '@/components/ui/UnoButton';
 import { UnoInput } from '@/components/ui/UnoInput';
+import { UnoLogo } from '@/components/ui/UnoLogo';
 import { UnoPalette } from '@/constants/colors';
 import { Elevation, MaxContentWidth, Radius } from '@/constants/theme';
 import type { NormalizedApiError } from '@/types/api';
@@ -77,14 +78,17 @@ export default function ForgotPasswordScreen() {
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled">
           <View style={styles.inner}>
-            <Pressable
-              onPress={() => router.back()}
-              accessibilityRole="button"
-              accessibilityLabel="Back to Sign In"
-              style={({ pressed }) => [styles.backButton, pressed && styles.backPressed]}>
-              <ChevronLeft size={18} color={UnoPalette.dark} />
-              <Text style={styles.backText}>Back to Sign In</Text>
-            </Pressable>
+            <View style={styles.topUtilityRow}>
+              <Pressable
+                onPress={() => router.back()}
+                accessibilityRole="button"
+                accessibilityLabel="Back to Sign In"
+                style={({ pressed }) => [styles.backButton, pressed && styles.backPressed]}>
+                <ChevronLeft size={18} color={UnoPalette.dark} />
+                <Text style={styles.backText}>Back to Sign In</Text>
+              </Pressable>
+              <UnoLogo variant="symbol" theme="light" size="xs" />
+            </View>
 
             <View style={styles.titleBlock}>
               <Text style={styles.heading}>Reset Password</Text>
@@ -123,7 +127,7 @@ export default function ForgotPasswordScreen() {
                 onPress={() => void handleSubmit()}
                 loading={submitting}
                 variant="primary"
-                icon={<Send size={16} color={UnoPalette.dark} />}
+                icon={<Send size={16} color={UnoPalette.white} />}
                 testID="forgot-submit"
               />
             </View>
@@ -153,6 +157,11 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: MaxContentWidth,
     gap: 20,
+  },
+  topUtilityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   backButton: {
     alignSelf: 'flex-start',

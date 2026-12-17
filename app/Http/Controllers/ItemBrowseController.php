@@ -15,7 +15,9 @@ class ItemBrowseController extends Controller
             ->withCount(['items' => fn ($q) => $q->where('status', 'available')])
             ->get();
 
-        $query = Item::with(['category', 'primaryPhoto', 'owner']);
+        $query = Item::with(['category', 'primaryPhoto', 'owner'])
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews');
 
         if ($request->input('availability', 'available') !== 'all') {
             $query->where('status', 'available');
@@ -37,7 +39,23 @@ class ItemBrowseController extends Controller
         }
 
         if ($request->filled('city')) {
-            $query->where('location_city', 'like', '%' . $request->string('city')->trim() . '%');
+            $city = $request->string('city')->trim();
+            $query->where(function ($q) use ($city) {
+                $q->where('location_city', 'like', "%{$city}%")
+                    ->orWhere('pickup_location', 'like', "%{$city}%");
+            });
+        }
+
+        if ($request->filled('radius')) {
+            $radiusKm = max(0.5, (float) $request->input('radius'));
+            $refLat = (float) $request->input('latitude', config('marketplace.default_location.latitude', -6.3061));
+            $refLng = (float) $request->input('longitude', config('marketplace.default_location.longitude', 107.3022));
+            $matchingIds = Item::withValidMapLocation()
+                ->get(['id', 'latitude', 'longitude'])
+                ->filter(fn (Item $candidate) => Item::haversineDistanceKm($refLat, $refLng, (float) $candidate->latitude, (float) $candidate->longitude) <= $radiusKm)
+                ->pluck('id')
+                ->all();
+            $query->whereIn('id', $matchingIds ?: [0]);
         }
 
         if ($request->filled('condition')) {
@@ -53,11 +71,15 @@ class ItemBrowseController extends Controller
         }
 
         $sort = $request->input('sort', 'latest');
+        if ($sort === 'latest' && ! $request->filled('city')) {
+            $query->prioritizeDefaultArea();
+        }
+
         match ($sort) {
             'price_low' => $query->orderBy('price_per_day', 'asc'),
             'price_high' => $query->orderBy('price_per_day', 'desc'),
             'popular' => $query->orderBy('views_count', 'desc'),
-            'highest_rated' => $query->withAvg('reviews', 'rating')->orderByDesc('reviews_avg_rating'),
+            'highest_rated' => $query->orderByDesc('reviews_avg_rating'),
             default => $query->latest(),
         };
 
@@ -76,6 +98,9 @@ class ItemBrowseController extends Controller
             'photos',
             'owner.profile',
             'reviews.reviewer',
+            'availabilities' => fn ($q) => $q->where('date', '>=', now()->toDateString()),
+            'bookings' => fn ($q) => $q->whereIn('status', ['approved', 'active'])
+                ->where('end_date', '>=', now()->toDateString()),
         ])->where(function ($q) use ($slug) {
             $q->where('slug', $slug);
             if (is_numeric($slug)) {
@@ -85,6 +110,7 @@ class ItemBrowseController extends Controller
 
         $item->increment('views_count');
 
+        $unavailableDates = \App\Support\MobileApiFormatter::collectUnavailableDates($item);
         $averageRating = $item->reviews()->avg('rating');
         $relatedItems = Item::with(['category', 'primaryPhoto', 'owner'])
             ->where('status', 'available')
@@ -98,6 +124,6 @@ class ItemBrowseController extends Controller
             : [];
         $isFavorited = in_array($item->id, $favoriteIds, true);
 
-        return view('public.item-detail', compact('item', 'averageRating', 'relatedItems', 'isFavorited', 'favoriteIds'));
+        return view('public.item-detail', compact('item', 'averageRating', 'relatedItems', 'isFavorited', 'favoriteIds', 'unavailableDates'));
     }
 }

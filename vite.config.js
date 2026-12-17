@@ -10,6 +10,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/uno-motion.js',
                 'resources/js/uno-3d-bundle.js',
+                'resources/js/uno-maps.js',
             ],
             refresh: true,
         }),

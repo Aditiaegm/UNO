@@ -1,4 +1,10 @@
-import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
+import {
+  AxiosError,
+  AxiosInstance,
+  create,
+  InternalAxiosRequestConfig,
+  isAxiosError,
+} from 'axios';
 
 import { AppConfig } from '@/constants/config';
 import { mobileStorage } from '@/services/storage';
@@ -15,7 +21,7 @@ export function subscribeUnauthorized(listener: UnauthorizedListener): () => voi
   };
 }
 
-export const apiClient: AxiosInstance = axios.create({
+export const apiClient: AxiosInstance = create({
   baseURL: AppConfig.apiBaseUrl,
   timeout: AppConfig.requestTimeoutMs,
   headers: {
@@ -41,7 +47,7 @@ interface LaravelErrorPayload {
 }
 
 export function normalizeApiError(error: unknown): NormalizedApiError {
-  if (axios.isAxiosError(error)) {
+  if (isAxiosError(error)) {
     const axiosError = error as AxiosError<LaravelErrorPayload>;
     const status = axiosError.response?.status ?? 0;
     const payload = axiosError.response?.data;

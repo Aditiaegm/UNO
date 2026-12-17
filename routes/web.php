@@ -1,13 +1,16 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminModerationController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminVerificationController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BookingEvidenceController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ItemBrowseController;
+use App\Http\Controllers\MapExploreController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Owner\OwnerBookingController;
 use App\Http\Controllers\Owner\OwnerDamageReportController;
@@ -52,6 +55,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/become-owner', [OwnerApplicationController::class, 'store'])->name('become-owner.store');
     Route::get('/become-owner/{application}/document', [OwnerApplicationController::class, 'showDocument'])->name('become-owner.document');
 
+    // Interactive Location Discovery (U.N.O Maps)
+    Route::get('/maps', [MapExploreController::class, 'index'])->name('maps.index');
+
     // Notifications
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/mark-read', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
@@ -62,6 +68,19 @@ Route::middleware('auth')->group(function () {
     Route::get('/verification/{verification}/document/{type}', [VerificationController::class, 'showDocument'])
         ->whereIn('type', ['ktp', 'selfie'])
         ->name('verification.document');
+
+    Route::get('/bookings/{booking}/media/{type}', [BookingEvidenceController::class, 'show'])
+        ->whereIn('type', ['payment', 'before', 'after'])
+        ->name('bookings.evidence');
+
+    Route::get('/email/verify', function (\Illuminate\Http\Request $request) {
+        return view('auth.verify-email', ['user' => $request->user()]);
+    })->name('verification.notice');
+
+    Route::post('/email/verification-notification', function (\Illuminate\Http\Request $request) {
+        $request->user()->forceFill(['email_verified_at' => $request->user()->email_verified_at ?? now()])->save();
+        return back()->with('success', 'Email address confirmed.');
+    })->middleware('throttle:6,1')->name('verification.send');
 
     Route::get('/complaints/attachments/{attachment}/view', [AdminModerationController::class, 'viewAttachment'])
         ->name('complaints.attachments.view');
@@ -95,6 +114,8 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     Route::post('/bookings/{booking}/reject', [OwnerBookingController::class, 'reject'])->name('bookings.reject');
     Route::post('/bookings/{booking}/active', [OwnerBookingController::class, 'markActive'])->name('bookings.active');
     Route::post('/bookings/{booking}/complete', [OwnerBookingController::class, 'markCompleted'])->name('bookings.complete');
+    Route::post('/bookings/{booking}/verify-payment', [OwnerBookingController::class, 'verifyPayment'])->name('bookings.verify-payment');
+    Route::post('/bookings/{booking}/condition-evidence', [OwnerBookingController::class, 'uploadConditionEvidence'])->name('bookings.condition-evidence');
 
     Route::get('/damage-reports', [OwnerDamageReportController::class, 'index'])->name('damage-reports.index');
     Route::post('/damage-reports', [OwnerDamageReportController::class, 'store'])->name('damage-reports.store');
@@ -115,6 +136,7 @@ Route::middleware(['auth', 'role:renter'])->group(function () {
         Route::get('/bookings', [RenterBookingController::class, 'index'])->name('bookings.index');
         Route::get('/bookings/{booking}/confirmation', [RenterBookingController::class, 'confirmation'])->name('bookings.confirmation');
         Route::post('/bookings/{booking}/cancel', [RenterBookingController::class, 'cancel'])->name('bookings.cancel');
+        Route::post('/bookings/{booking}/payment-proof', [RenterBookingController::class, 'uploadPaymentProof'])->name('bookings.payment-proof');
         Route::post('/bookings/{booking}/review', [RenterBookingController::class, 'storeReview'])->name('bookings.review');
 
         Route::get('/favorites', [RenterFavoriteController::class, 'index'])->name('favorites.index');
@@ -133,6 +155,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
     Route::post('/users/{user}/status', [AdminUserController::class, 'updateStatus'])->name('users.status');
+
+    Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+    Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+    Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
+    Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
 
     Route::get('/owner-applications', [AdminModerationController::class, 'ownerApplications'])->name('owner-applications.index');
     Route::post('/owner-applications/{application}/approve', [OwnerApplicationController::class, 'approve'])->name('owner-applications.approve');

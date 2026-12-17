@@ -90,8 +90,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 datasets: [{
                     label: 'Bookings',
                     data: @json(array_values($bookingStatusCounts)),
-                    backgroundColor: ['#F5E642', '#3C8D5A', '#1F1F1F', '#3C8D5A', '#E5483F', '#D9D8D2', '#777777'],
-                    borderColor: '#1F1F1F',
+                    backgroundColor: ['#D49A55', '#39866B', '#451C27', '#7189A5', '#B94A56', '#8B8587', '#762F3E'],
+                    borderColor: '#451C27',
                     borderWidth: 1,
                     borderRadius: 6
                 }]
@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 labels: @json($categoryChart['labels']),
                 datasets: [{
                     data: @json($categoryChart['counts']),
-                    backgroundColor: ['#F5E642', '#171717', '#3C8D5A', '#E8A829', '#858585', '#E5483F']
+                    backgroundColor: ['#451C27', '#762F3E', '#C58C83', '#39866B', '#D49A55', '#7189A5', '#292326']
                 }]
             },
             options: { responsive: true }

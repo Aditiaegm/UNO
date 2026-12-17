@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import { Image, type ImageSource } from 'expo-image';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ArrowRight } from 'lucide-react-native';
@@ -6,7 +6,6 @@ import React, { useRef, useState } from 'react';
 import {
   Dimensions,
   FlatList,
-  ImageSourcePropType,
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
@@ -31,8 +30,8 @@ interface OnboardingSlide {
   eyebrow: string;
   title: string;
   description: string;
-  primaryImage: ImageSourcePropType;
-  secondaryImage: ImageSourcePropType;
+  primaryImage: ImageSource;
+  secondaryImage: ImageSource;
   primaryCaption: string;
 }
 
@@ -108,7 +107,7 @@ export default function OnboardingScreen() {
 
       {/* Top Navigation Row */}
       <View style={styles.topBar}>
-        <UnoLogo variant="dark" size="sm" />
+        <UnoLogo variant="horizontal" theme="light" size="sm" showTagline={false} animated />
 
         <Pressable
           onPress={() => void handleFinishOnboarding()}
@@ -204,11 +203,11 @@ export default function OnboardingScreen() {
           <View style={styles.actionsRow}>
             {isLastSlide ? (
               <UnoButton
-                title="Get Started"
+                title="Start Renting on U.N.O"
                 onPress={handleNext}
                 variant="primary"
-                icon={<ArrowRight size={18} color={UnoPalette.dark} />}
-                accessibilityLabel="Get Started with U.N.O"
+                icon={<ArrowRight size={18} color={UnoPalette.white} />}
+                accessibilityLabel="Start Renting on U.N.O"
                 testID="onboarding-get-started"
               />
             ) : (
@@ -216,7 +215,7 @@ export default function OnboardingScreen() {
                 title="Next"
                 onPress={handleNext}
                 variant="primary"
-                icon={<ArrowRight size={18} color={UnoPalette.dark} />}
+                icon={<ArrowRight size={18} color={UnoPalette.white} />}
                 accessibilityLabel="Next onboarding slide"
                 testID="onboarding-next"
               />
@@ -289,7 +288,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(20, 20, 20, 0.84)',
+    backgroundColor: 'rgba(69, 28, 39, 0.88)',
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: Radius.sm,
@@ -298,7 +297,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: UnoPalette.yellow,
+    backgroundColor: UnoPalette.rose,
   },
   captionText: {
     color: UnoPalette.white,

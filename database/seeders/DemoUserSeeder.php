@@ -15,16 +15,16 @@ class DemoUserSeeder extends Seeder
         $demoPassword = Hash::make('password123');
 
         $users = [
-            ['name' => 'Andi Pratama', 'email' => 'andi@example.com', 'role' => 'owner', 'is_verified' => true, 'city' => 'Jakarta Selatan', 'phone' => '081211112222'],
-            ['name' => 'Budi Santoso', 'email' => 'budi@example.com', 'role' => 'owner', 'is_verified' => true, 'city' => 'Bandung', 'phone' => '081233334444'],
-            ['name' => 'Rina Kusuma', 'email' => 'rina@example.com', 'role' => 'owner', 'is_verified' => true, 'city' => 'Yogyakarta', 'phone' => '081244445555'],
-            ['name' => 'Hendra Wijaya', 'email' => 'x', 'role' => 'owner', 'is_verified' => true, 'city' => 'Surabaya', 'phone' => '081266667777'],
-            ['name' => 'Citra Amelia', 'email' => 'citra@example.com', 'role' => 'renter', 'is_verified' => true, 'city' => 'Jakarta Pusat', 'phone' => '081255556666'],
-            ['name' => 'Dimas Saputra', 'email' => 'dimas@example.com', 'role' => 'renter', 'is_verified' => false, 'city' => 'Surabaya', 'phone' => '081277778888'],
-            ['name' => 'Nadia Putri', 'email' => 'nadia@example.com', 'role' => 'renter', 'is_verified' => true, 'city' => 'Bandung', 'phone' => '081288889999'],
-            ['name' => 'Fajar Nugroho', 'email' => 'fajar@example.com', 'role' => 'renter', 'is_verified' => false, 'city' => 'Semarang', 'phone' => '081299990000'],
-            ['name' => 'Sari Lestari', 'email' => 'sari@example.com', 'role' => 'renter', 'is_verified' => true, 'city' => 'Bali', 'phone' => '081311110000'],
-            ['name' => 'Admin UNO', 'email' => 'admin@example.com', 'role' => 'admin', 'is_verified' => true, 'city' => 'Jakarta', 'phone' => '081100009999'],
+            ['name' => 'Demo Owner Barat (Andi)', 'email' => 'andi@example.com', 'role' => 'owner', 'is_verified' => true, 'city' => 'Karawang Barat', 'phone' => '081211112222'],
+            ['name' => 'Demo Owner Telukjambe (Budi)', 'email' => 'budi@example.com', 'role' => 'owner', 'is_verified' => true, 'city' => 'Telukjambe Timur', 'phone' => '081233334444'],
+            ['name' => 'Demo Owner Klari (Rina)', 'email' => 'rina@example.com', 'role' => 'owner', 'is_verified' => true, 'city' => 'Klari', 'phone' => '081244445555'],
+            ['name' => 'Demo Owner Cikampek (Hendra)', 'email' => 'hendra@example.com', 'role' => 'owner', 'is_verified' => true, 'city' => 'Cikampek', 'phone' => '081266667777'],
+            ['name' => 'Demo Renter Karawang (Citra)', 'email' => 'citra@example.com', 'role' => 'renter', 'is_verified' => true, 'city' => 'Karawang Timur', 'phone' => '081255556666'],
+            ['name' => 'Demo Renter Galuh (Dimas)', 'email' => 'dimas@example.com', 'role' => 'renter', 'is_verified' => false, 'city' => 'Telukjambe Barat', 'phone' => '081277778888'],
+            ['name' => 'Demo Renter Kosambi (Nadia)', 'email' => 'nadia@example.com', 'role' => 'renter', 'is_verified' => true, 'city' => 'Klari', 'phone' => '081288889999'],
+            ['name' => 'Demo Renter Utara (Fajar)', 'email' => 'fajar@example.com', 'role' => 'renter', 'is_verified' => false, 'city' => 'Rengasdengklok', 'phone' => '081299990000'],
+            ['name' => 'Demo Renter Kotabaru (Sari)', 'email' => 'sari@example.com', 'role' => 'renter', 'is_verified' => true, 'city' => 'Kotabaru', 'phone' => '081311110000'],
+            ['name' => 'Admin UNO Demo', 'email' => 'admin@example.com', 'role' => 'admin', 'is_verified' => true, 'city' => 'Karawang Barat', 'phone' => '081100009999'],
         ];
 
         foreach ($users as $data) {
@@ -45,8 +45,9 @@ class DemoUserSeeder extends Seeder
                 [
                     'phone' => $data['phone'],
                     'city' => $data['city'],
-                    'province' => 'Indonesia',
-                    'address' => 'Jl. Contoh No. ' . $user->id . ', ' . $data['city'],
+                    'province' => 'Jawa Barat',
+                    'address' => '[Demo Profile] Area ' . $data['city'] . ', Karawang',
+                    'bio' => '[Demo Account] Seeded test account for U.N.O Karawang sandbox workflows.',
                 ]
             );
 

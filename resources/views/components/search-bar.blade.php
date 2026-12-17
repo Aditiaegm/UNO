@@ -15,7 +15,7 @@
                 <span class="input-group-text bg-transparent border-0 text-uno-muted">
                     <i data-lucide="map-pin"></i>
                 </span>
-                <input type="text" name="city" value="{{ request('city') }}" class="form-control border-0 bg-transparent shadow-none" placeholder="City (e.g. Jakarta)">
+                <input type="text" name="city" value="{{ request('city') }}" class="form-control border-0 bg-transparent shadow-none" placeholder="Area / City (e.g. Karawang Barat, Klari)">
             </div>
         </div>
         <div class="col-md-3 d-grid">

@@ -25,17 +25,17 @@ function initUno3DExperiences() {
     });
 
     const materials = {
-        midnight: new THREE.MeshStandardMaterial({ color: 0x1c202b, roughness: 0.36, metalness: 0.62 }),
-        slate: new THREE.MeshStandardMaterial({ color: 0x2e3646, roughness: 0.42, metalness: 0.45 }),
-        ivory: new THREE.MeshStandardMaterial({ color: 0xf4f3ef, roughness: 0.26, metalness: 0.14 }),
+        midnight: new THREE.MeshStandardMaterial({ color: 0x292326, roughness: 0.36, metalness: 0.58 }),
+        slate: new THREE.MeshStandardMaterial({ color: 0x762f3e, roughness: 0.42, metalness: 0.42 }),
+        ivory: new THREE.MeshStandardMaterial({ color: 0xf2eadf, roughness: 0.26, metalness: 0.14 }),
         blue: new THREE.MeshStandardMaterial({
-            color: 0x477bff,
-            roughness: 0.22,
+            color: 0xc58c83,
+            roughness: 0.24,
             metalness: 0.35,
-            emissive: 0x18347a,
-            emissiveIntensity: 0.4,
+            emissive: 0x451c27,
+            emissiveIntensity: 0.38,
         }),
-        lens: new THREE.MeshStandardMaterial({ color: 0x0d0f14, roughness: 0.08, metalness: 0.9 }),
+        lens: new THREE.MeshStandardMaterial({ color: 0x1a0c10, roughness: 0.1, metalness: 0.88 }),
     };
 
     function createParticleTexture() {
@@ -55,7 +55,7 @@ function initUno3DExperiences() {
 
     const particleSprite = createParticleTexture();
 
-    function createParticleField(count, spreadX, spreadY, spreadZ, pointSize = 0.085, colorA = 0x477bff, colorB = 0xf4f3ef) {
+    function createParticleField(count, spreadX, spreadY, spreadZ, pointSize = 0.085, colorA = 0xc58c83, colorB = 0xf2eadf) {
         const geometry = new THREE.BufferGeometry();
         const positions = new Float32Array(count * 3);
         const colors = new Float32Array(count * 3);
@@ -97,7 +97,7 @@ function initUno3DExperiences() {
         keyLight.position.set(5, 8, 6);
         scene.add(keyLight);
 
-        const rimLight = new THREE.DirectionalLight(0x477bff, 1.45);
+        const rimLight = new THREE.DirectionalLight(0xc58c83, 1.45);
         rimLight.position.set(-6, 3, -5);
         scene.add(rimLight);
 
@@ -633,7 +633,7 @@ function initUno3DExperiences() {
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
         renderer.setSize(window.innerWidth, window.innerHeight, false);
 
-        const field = createParticleField(isMobile ? 45 : 100, 14, 10, 6, 0.095, 0xf5e642, 0x1f1f1f);
+        const field = createParticleField(isMobile ? 45 : 100, 14, 10, 6, 0.095, 0x762f3e, 0xc58c83);
         scene.add(field);
 
         window.addEventListener('resize', () => {

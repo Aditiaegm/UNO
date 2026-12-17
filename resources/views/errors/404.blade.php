@@ -8,7 +8,7 @@
         <div class="row justify-content-center">
             <div class="col-lg-7">
                 <div class="uno-card p-5 text-center">
-                    <span class="badge rounded-pill px-3 py-2 mb-3 bg-uno-primary fw-bold small">
+                    <span class="badge rounded-pill px-3 py-2 mb-3 fw-bold small" style="background: var(--uno-rose-soft); color: var(--uno-oxblood); border: 1px solid var(--uno-rose);">
                         ERROR 404
                     </span>
                     <h1 class="uno-display-xl mb-3">Page Not Found</h1>

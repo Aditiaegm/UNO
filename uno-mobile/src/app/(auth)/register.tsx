@@ -1,4 +1,4 @@
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import {
   ArrowRight,
@@ -26,6 +26,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBanner } from '@/components/ui/StatusBanner';
 import { UnoButton } from '@/components/ui/UnoButton';
 import { UnoInput } from '@/components/ui/UnoInput';
+import { UnoLogo } from '@/components/ui/UnoLogo';
 import { UnoPalette } from '@/constants/colors';
 import { Elevation, MaxContentWidth, Radius } from '@/constants/theme';
 import { useAuth } from '@/store/AuthContext';
@@ -88,7 +89,7 @@ export default function RegisterScreen() {
     setSubmitting(true);
 
     try {
-      await register({
+      const createdUser = await register({
         name: name.trim(),
         email: email.trim().toLowerCase(),
         phone: normalizePhone(phone),
@@ -98,11 +99,11 @@ export default function RegisterScreen() {
         terms_accepted: termsAccepted,
         device_name: `${Platform.OS}-mobile`,
       });
-      setBanner({
-        type: 'success',
-        title: 'Account created',
-        message: 'Your U.N.O account is ready. Renter and Owner screens connect in Phase 2.',
-      });
+      if (createdUser.role === 'admin') {
+        router.replace('/admin-notice');
+      } else {
+        router.replace('/home');
+      }
     } catch (error) {
       const apiError = error as NormalizedApiError;
       if (apiError.errors) {
@@ -148,7 +149,7 @@ export default function RegisterScreen() {
                 <Text style={styles.backText}>Back</Text>
               </Pressable>
 
-              <Text style={styles.stepTag}>ACCOUNT SETUP</Text>
+              <UnoLogo variant="horizontal" theme="light" size="xs" showTagline={false} />
             </View>
 
             {/* Title */}
@@ -326,7 +327,7 @@ export default function RegisterScreen() {
                       termsAccepted && styles.checkboxChecked,
                       fieldErrors.termsAccepted && !termsAccepted && styles.checkboxError,
                     ]}>
-                    {termsAccepted ? <Check size={14} color={UnoPalette.dark} strokeWidth={3} /> : null}
+                    {termsAccepted ? <Check size={14} color={UnoPalette.white} strokeWidth={3} /> : null}
                   </View>
                   <Text style={styles.termsText}>
                     I agree to U.N.O rental platform terms, peer-to-peer payment rules, and KTP verification policies.
@@ -342,7 +343,7 @@ export default function RegisterScreen() {
                 onPress={() => void handleSubmit()}
                 loading={submitting}
                 variant="primary"
-                icon={<ArrowRight size={18} color={UnoPalette.dark} />}
+                icon={<ArrowRight size={18} color={UnoPalette.white} />}
                 testID="register-submit"
               />
             </View>
@@ -350,11 +351,12 @@ export default function RegisterScreen() {
             {/* Footer Link */}
             <View style={styles.footerRow}>
               <Text style={styles.footerPrompt}>Already registered?</Text>
-              <Link href="/(auth)/login" asChild>
-                <Pressable accessibilityRole="button" style={styles.signInLink}>
-                  <Text style={styles.signInText}>Sign in instead</Text>
-                </Pressable>
-              </Link>
+              <Pressable
+                onPress={() => router.replace('/(auth)/login')}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.signInLink, pressed && { opacity: 0.7 }]}>
+                <Text style={styles.signInText}>Sign in instead</Text>
+              </Pressable>
             </View>
           </View>
         </ScrollView>
@@ -456,8 +458,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   modeCardSelected: {
-    borderColor: UnoPalette.dark,
-    backgroundColor: UnoPalette.yellowSoft,
+    borderColor: UnoPalette.wine,
+    backgroundColor: UnoPalette.roseSoft,
   },
   modeCardHeader: {
     flexDirection: 'row',
@@ -514,7 +516,8 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   checkboxChecked: {
-    backgroundColor: UnoPalette.yellow,
+    backgroundColor: UnoPalette.wine,
+    borderColor: UnoPalette.winePressed,
   },
   checkboxError: {
     borderColor: UnoPalette.danger,

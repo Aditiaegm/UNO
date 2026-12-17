@@ -18,7 +18,7 @@ import { Radius } from '@/constants/theme';
 import { useAuth } from '@/store/AuthContext';
 
 export default function SplashScreenView() {
-  const { isHydrating, hasSeenOnboarding } = useAuth();
+  const { isHydrating, isAuthenticated, user, hasSeenOnboarding } = useAuth();
   const reducedMotion = useReducedMotion();
   const hasNavigated = useRef(false);
 
@@ -38,12 +38,25 @@ export default function SplashScreenView() {
       220,
       withTiming(0, { duration: 420, easing: Easing.out(Easing.cubic) })
     );
-    barWidth.value = withDelay(260, withTiming(1, { duration: 850, easing: Easing.inOut(Easing.quad) }));
+    barWidth.value = withDelay(
+      260,
+      withTiming(1, { duration: 850, easing: Easing.inOut(Easing.quad) })
+    );
   }, [barWidth, copyOpacity, copyTranslateY, logoOpacity, logoScale, reducedMotion]);
 
   const navigateNext = () => {
     if (hasNavigated.current || isHydrating) return;
     hasNavigated.current = true;
+
+    if (isAuthenticated && user) {
+      if (user.role === 'admin') {
+        router.replace('/admin-notice');
+      } else {
+        router.replace('/home');
+      }
+      return;
+    }
+
     if (hasSeenOnboarding) {
       router.replace('/(auth)/login');
     } else {
@@ -56,11 +69,11 @@ export default function SplashScreenView() {
 
     const timer = setTimeout(() => {
       navigateNext();
-    }, reducedMotion ? 450 : 1250);
+    }, reducedMotion ? 350 : 1100);
 
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isHydrating, hasSeenOnboarding, reducedMotion]);
+  }, [isHydrating, isAuthenticated, user, hasSeenOnboarding, reducedMotion]);
 
   const logoAnimStyle = useAnimatedStyle(() => ({
     opacity: logoOpacity.value,
@@ -86,7 +99,7 @@ export default function SplashScreenView() {
         accessibilityLabel="Continue into U.N.O">
         <View style={styles.centerBlock}>
           <Animated.View style={logoAnimStyle}>
-            <UnoLogo variant="light" size="lg" showFullName />
+            <UnoLogo variant="primary" theme="dark" size="lg" showTagline animated loading />
           </Animated.View>
 
           <Animated.View style={[styles.sloganWrap, copyAnimStyle]}>
@@ -108,7 +121,7 @@ export default function SplashScreenView() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: UnoPalette.dark,
+    backgroundColor: UnoPalette.oxblood,
   },
   pressArea: {
     flex: 1,
@@ -136,20 +149,20 @@ const styles = StyleSheet.create({
   progressTrack: {
     width: 112,
     height: 3,
-    backgroundColor: '#343434',
+    backgroundColor: '#5D2330',
     borderRadius: Radius.pill,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    backgroundColor: UnoPalette.yellow,
+    backgroundColor: UnoPalette.rose,
     borderRadius: Radius.pill,
   },
   footer: {
     alignItems: 'center',
   },
   footerLabel: {
-    color: '#8E8E88',
+    color: UnoPalette.rose,
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 1.8,

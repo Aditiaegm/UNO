@@ -21,6 +21,14 @@ class Booking extends Model
         'deposit_amount',
         'status',
         'notes',
+        'payment_proof_path',
+        'payment_proof_notes',
+        'payment_verified_at',
+        'payment_verified_by',
+        'before_condition_photo_path',
+        'before_condition_notes',
+        'after_condition_photo_path',
+        'after_condition_notes',
         'rejection_reason',
         'cancellation_reason',
         'owner_deadline_at',
@@ -39,6 +47,7 @@ class Booking extends Model
             'owner_deadline_at' => 'datetime',
             'approved_at' => 'datetime',
             'completed_at' => 'datetime',
+            'payment_verified_at' => 'datetime',
         ];
     }
 

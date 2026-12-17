@@ -358,12 +358,12 @@ class UnoMarketplaceTest extends TestCase
         // Renter Explore navigation, Highest Rated sorting, /items/{id}, and /renter/chat
         $this->actingAs($renter)->get('/explore?sort=highest_rated')
             ->assertStatus(200)
-            ->assertSee('My Bookings')
+            ->assertSee('My Rentals')
             ->assertSee('Sony A6400');
 
         $this->actingAs($renter)->get("/items/{$item->id}")
             ->assertStatus(200)
-            ->assertSee('My Bookings')
+            ->assertSee('My Rentals')
             ->assertSee('Chat Owner');
 
         $this->actingAs($renter)->get('/renter/chat')

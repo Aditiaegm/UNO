@@ -18,12 +18,35 @@ class RenterBookingController extends Controller
 {
     public function index(Request $request): View
     {
-        $bookings = Booking::with(['item', 'owner', 'reviews'])
-            ->where('renter_id', $request->user()->id)
-            ->latest()
-            ->paginate(12);
+        $renterId = $request->user()->id;
+        $statusFilter = $request->string('status')->trim()->toString();
+        $allowedStatuses = ['pending', 'approved', 'active', 'completed', 'cancelled', 'rejected', 'expired'];
 
-        return view('renter.bookings.index', compact('bookings'));
+        $query = Booking::with(['item.primaryPhoto', 'item.category', 'owner', 'reviews'])
+            ->where('renter_id', $renterId);
+
+        if (in_array($statusFilter, $allowedStatuses, true)) {
+            $query->where('status', $statusFilter);
+        } else {
+            $statusFilter = 'all';
+        }
+
+        $bookings = $query->latest()->paginate(10)->withQueryString();
+
+        $statusCounts = Booking::where('renter_id', $renterId)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->toArray();
+
+        $totalBookingsCount = array_sum($statusCounts);
+
+        return view('renter.bookings.index', compact(
+            'bookings',
+            'statusFilter',
+            'statusCounts',
+            'totalBookingsCount'
+        ));
     }
 
     public function create(Item $item): View
@@ -177,5 +200,42 @@ class RenterBookingController extends Controller
         );
 
         return back()->with('success', 'Thank you for your review!');
+    }
+
+    /**
+     * Store a renter's payment proof image on private local storage for Owner verification.
+     */
+    public function uploadPaymentProof(Request $request, Booking $booking): RedirectResponse
+    {
+        abort_if($booking->renter_id !== $request->user()->id, 403);
+
+        if (! in_array($booking->status, ['pending', 'approved', 'active'], true)) {
+            return back()->with('error', 'Payment proof can only be uploaded for pending, approved, or active bookings.');
+        }
+
+        $validated = $request->validate([
+            'payment_proof' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'payment_proof_notes' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $path = $request->file('payment_proof')->store('booking-proofs', 'local');
+
+        $booking->update([
+            'payment_proof_path' => $path,
+            'payment_proof_notes' => $validated['payment_proof_notes'] ?? null,
+            'payment_verified_at' => null,
+            'payment_verified_by' => null,
+        ]);
+
+        ActivityLog::create([
+            'user_id' => $request->user()->id,
+            'action' => 'booking.payment_proof_uploaded',
+            'subject_type' => Booking::class,
+            'subject_id' => $booking->id,
+            'description' => 'Uploaded payment proof for booking ' . $booking->booking_code,
+            'ip_address' => $request->ip(),
+        ]);
+
+        return back()->with('success', 'Payment proof uploaded for Owner confirmation.');
     }
 }

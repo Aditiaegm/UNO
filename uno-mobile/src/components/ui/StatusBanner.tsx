@@ -28,9 +28,9 @@ export function StatusBanner({ type, title, message }: StatusBannerProps) {
             Icon: CheckCircle2,
           }
         : {
-            bg: UnoPalette.yellowSoft,
-            border: '#E8D946',
-            ink: UnoPalette.dark,
+            bg: UnoPalette.roseSoft,
+            border: UnoPalette.rose,
+            ink: UnoPalette.oxblood,
             Icon: Info,
           };
 

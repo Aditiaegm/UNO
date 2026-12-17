@@ -3,6 +3,7 @@
 @section('title', 'Book ' . $item->title . ' – U.N.O')
 
 @section('content')
+<div class="container py-4 py-lg-5">
 <div class="mb-4">
     <a href="{{ route('items.show', $item->slug) }}" class="text-decoration-none small text-uno-muted d-inline-flex align-items-center gap-1">
         <i data-lucide="arrow-left" style="width: 14px; height: 14px;"></i>
@@ -96,6 +97,7 @@
         </div>
     </div>
 </form>
+</div>
 @endsection
 
 @push('scripts')

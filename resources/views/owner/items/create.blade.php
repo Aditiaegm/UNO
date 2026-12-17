@@ -55,9 +55,11 @@
             </div>
 
             <div class="col-12">
-                <label class="form-label fw-semibold small">Pickup Address (Optional)</label>
+                <label class="form-label fw-semibold small">Private Address Note (Optional, never shown on public Maps)</label>
                 <input type="text" name="location_address" value="{{ old('location_address') }}" class="form-control">
             </div>
+
+            <x-owner-location-picker />
 
             <div class="col-12">
                 <label class="form-label fw-semibold small">Description</label>
@@ -81,4 +83,10 @@
         </div>
     </form>
 </div>
+
+@push('scripts')
+@if (file_exists(public_path('build/manifest.json')))
+    @vite(['resources/js/uno-maps.js'])
+@endif
+@endpush
 @endsection

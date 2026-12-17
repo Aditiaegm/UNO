@@ -1,9 +1,17 @@
-@extends(auth()->user()->isOwner() ? 'layouts.owner' : 'layouts.renter')
+@php
+    $verificationLayout = auth()->user()->isOwner() && session('active_mode') === 'owner'
+        ? 'layouts.owner'
+        : 'layouts.renter';
+@endphp
+@extends($verificationLayout)
 
-@section('title', 'KTP Verification – U.N.O')
+@section('title', 'KTP Verification - U.N.O')
 @section('page-title', 'KTP Identity Verification')
 
 @section('content')
+@if ($verificationLayout === 'layouts.renter')
+<div class="container py-4 py-lg-5">
+@endif
 <div class="row g-4">
     <div class="col-lg-7">
         <div class="uno-card p-4">
@@ -78,4 +86,7 @@
         </div>
     </div>
 </div>
+@if ($verificationLayout === 'layouts.renter')
+</div>
+@endif
 @endsection

@@ -19,6 +19,7 @@ class DemoItemSeeder extends Seeder
             'budi@example.com',
             'rina@example.com',
             'hendra@example.com',
+            'owner@uno.test',
         ])->get();
 
         if ($owners->isEmpty()) {
@@ -26,26 +27,47 @@ class DemoItemSeeder extends Seeder
         }
 
         $items = [
-            ['title' => 'Canon EOS M50', 'category' => 'photography', 'price' => 150000, 'city' => 'Jakarta Selatan', 'condition' => 'like_new', 'color' => '#171717'],
-            ['title' => 'Sony A6400', 'category' => 'photography', 'price' => 200000, 'city' => 'Jakarta Selatan', 'condition' => 'new', 'color' => '#292524'],
-            ['title' => 'PlayStation 5', 'category' => 'electronics', 'price' => 100000, 'city' => 'Bandung', 'condition' => 'like_new', 'color' => '#1D4ED8'],
-            ['title' => 'iPhone 15', 'category' => 'electronics', 'price' => 120000, 'city' => 'Jakarta Selatan', 'condition' => 'new', 'color' => '#334155'],
-            ['title' => 'MacBook Air M2', 'category' => 'electronics', 'price' => 180000, 'city' => 'Bandung', 'condition' => 'like_new', 'color' => '#475569'],
-            ['title' => 'DJI Mini 3 Pro', 'category' => 'photography', 'price' => 250000, 'city' => 'Jakarta Selatan', 'condition' => 'like_new', 'color' => '#374151'],
-            ['title' => 'Camping Tent 4P', 'category' => 'outdoor-equipment', 'price' => 50000, 'city' => 'Bandung', 'condition' => 'good', 'color' => '#3C8D5A'],
-            ['title' => 'Mountain Bike Polygon', 'category' => 'sports', 'price' => 75000, 'city' => 'Bandung', 'condition' => 'good', 'color' => '#15803D'],
-            ['title' => 'Projector Epson', 'category' => 'electronics', 'price' => 100000, 'city' => 'Yogyakarta', 'condition' => 'good', 'color' => '#1E3A8A'],
-            ['title' => 'Bosch Drill Machine', 'category' => 'tools', 'price' => 40000, 'city' => 'Surabaya', 'condition' => 'good', 'color' => '#B45309'],
-            ['title' => 'Yamaha Acoustic Guitar', 'category' => 'music', 'price' => 35000, 'city' => 'Yogyakarta', 'condition' => 'like_new', 'color' => '#78350F'],
-            ['title' => 'GoPro Hero 11', 'category' => 'photography', 'price' => 90000, 'city' => 'Bali', 'condition' => 'like_new', 'color' => '#171717'],
-            ['title' => 'Secretlab Gaming Chair', 'category' => 'furniture', 'price' => 60000, 'city' => 'Jakarta Selatan', 'condition' => 'good', 'color' => '#404040'],
-            ['title' => 'Nintendo Switch OLED', 'category' => 'electronics', 'price' => 80000, 'city' => 'Surabaya', 'condition' => 'like_new', 'color' => '#B91C1C'],
-            ['title' => 'Manfrotto Tripod Camera', 'category' => 'photography', 'price' => 25000, 'city' => 'Jakarta Selatan', 'condition' => 'good', 'color' => '#525252'],
-            ['title' => 'Portable Power Station 500W', 'category' => 'outdoor-equipment', 'price' => 110000, 'city' => 'Bandung', 'condition' => 'like_new', 'color' => '#0F766E'],
-            ['title' => 'Eiger Hiking Carrier 60L', 'category' => 'outdoor-equipment', 'price' => 45000, 'city' => 'Yogyakarta', 'condition' => 'good', 'color' => '#3F6212'],
-            ['title' => 'Roland Keyboard FP-30X', 'category' => 'music', 'price' => 130000, 'city' => 'Jakarta Selatan', 'condition' => 'like_new', 'color' => '#27272A'],
-            ['title' => 'Yonex Badminton Pro Set', 'category' => 'sports', 'price' => 35000, 'city' => 'Surabaya', 'condition' => 'good', 'color' => '#1E40AF'],
-            ['title' => 'Karcher Pressure Washer', 'category' => 'tools', 'price' => 65000, 'city' => 'Bandung', 'condition' => 'good', 'color' => '#A16207'],
+            // Photography
+            ['title' => 'Canon EOS M50 Mirrorless Kit', 'slug' => 'canon-eos-m50', 'category' => 'photography', 'price' => 150000, 'city' => 'Karawang Barat', 'condition' => 'like_new', 'status' => 'available'],
+            ['title' => 'Sony A6400 Creator Kit', 'slug' => 'sony-a6400', 'category' => 'photography', 'price' => 200000, 'city' => 'Telukjambe Timur', 'condition' => 'new', 'status' => 'available'],
+            ['title' => 'DJI Mini 3 Pro Drone', 'slug' => 'dji-mini-3-pro', 'category' => 'photography', 'price' => 250000, 'city' => 'Telukjambe Barat', 'condition' => 'like_new', 'status' => 'available'],
+            ['title' => 'GoPro Hero 11 Action Cam', 'slug' => 'gopro-hero-11', 'category' => 'photography', 'price' => 90000, 'city' => 'Rengasdengklok', 'condition' => 'like_new', 'status' => 'available'],
+            ['title' => 'Manfrotto Carbon Tripod', 'slug' => 'manfrotto-tripod-camera', 'category' => 'photography', 'price' => 25000, 'city' => 'Karawang Timur', 'condition' => 'good', 'status' => 'available'],
+
+            // Electronics & Laptops
+            ['title' => 'MacBook Air M2 Laptop', 'slug' => 'macbook-air-m2', 'category' => 'electronics', 'price' => 180000, 'city' => 'Telukjambe Timur', 'condition' => 'like_new', 'status' => 'available'],
+            ['title' => 'iPhone 15 Creator Phone', 'slug' => 'iphone-15', 'category' => 'electronics', 'price' => 120000, 'city' => 'Karawang Barat', 'condition' => 'new', 'status' => 'available'],
+            ['title' => 'PlayStation 5 Console Bundle', 'slug' => 'playstation-5', 'category' => 'electronics', 'price' => 100000, 'city' => 'Klari', 'condition' => 'like_new', 'status' => 'available'],
+            ['title' => 'Nintendo Switch OLED Pack', 'slug' => 'nintendo-switch-oled', 'category' => 'electronics', 'price' => 80000, 'city' => 'Cikampek', 'condition' => 'like_new', 'status' => 'available'],
+
+            // Tools & Construction Equipment
+            ['title' => 'Bosch 18V Cordless Drill Set', 'slug' => 'bosch-drill-machine', 'category' => 'tools', 'price' => 45000, 'city' => 'Klari', 'condition' => 'good', 'status' => 'available'],
+            ['title' => 'Karcher High-Pressure Washer', 'slug' => 'karcher-pressure-washer', 'category' => 'tools', 'price' => 65000, 'city' => 'Telukjambe Barat', 'condition' => 'good', 'status' => 'available'],
+            ['title' => 'Makita Rotary Hammer & Bit Kit', 'slug' => 'makita-rotary-hammer-kit', 'category' => 'tools', 'price' => 75000, 'city' => 'Kotabaru', 'condition' => 'good', 'status' => 'available'],
+
+            // Outdoor / Camping Equipment
+            ['title' => '4-Person Waterproof Camping Tent', 'slug' => 'camping-tent-4p', 'category' => 'outdoor-equipment', 'price' => 55000, 'city' => 'Karawang Timur', 'condition' => 'good', 'status' => 'available'],
+            ['title' => 'Portable Power Station 500W', 'slug' => 'portable-power-station-500w', 'category' => 'outdoor-equipment', 'price' => 110000, 'city' => 'Cikampek', 'condition' => 'like_new', 'status' => 'available'],
+            ['title' => 'Eiger Hiking Carrier 60L', 'slug' => 'eiger-hiking-carrier-60l', 'category' => 'outdoor-equipment', 'price' => 45000, 'city' => 'Rengasdengklok', 'condition' => 'good', 'status' => 'available'],
+
+            // Sports Equipment
+            ['title' => 'Mountain Bike Polygon Trail', 'slug' => 'mountain-bike-polygon', 'category' => 'sports', 'price' => 75000, 'city' => 'Telukjambe Timur', 'condition' => 'good', 'status' => 'available'],
+            ['title' => 'Yonex Badminton Pro Set', 'slug' => 'yonex-badminton-pro-set', 'category' => 'sports', 'price' => 35000, 'city' => 'Karawang Barat', 'condition' => 'good', 'status' => 'available'],
+
+            // Household Appliances
+            ['title' => 'Cordless Cyclonic Vacuum Cleaner', 'slug' => 'cordless-vacuum-cleaner', 'category' => 'household-appliances', 'price' => 60000, 'city' => 'Kotabaru', 'condition' => 'like_new', 'status' => 'available'],
+            ['title' => 'Philips Garment Steamer Pro', 'slug' => 'philips-garment-steamer', 'category' => 'household-appliances', 'price' => 45000, 'city' => 'Karawang Timur', 'condition' => 'good', 'status' => 'available'],
+            ['title' => 'Honeywell Portable Air Cooler', 'slug' => 'honeywell-portable-air-cooler', 'category' => 'household-appliances', 'price' => 85000, 'city' => 'Cikampek', 'condition' => 'good', 'status' => 'unavailable'],
+
+            // Event & Party Equipment
+            ['title' => 'Epson Full HD Event Projector', 'slug' => 'projector-epson', 'category' => 'event-party-equipment', 'price' => 110000, 'city' => 'Karawang Barat', 'condition' => 'good', 'status' => 'available'],
+            ['title' => 'JBL PartyBox Portable Speaker', 'slug' => 'jbl-partybox-speaker', 'category' => 'event-party-equipment', 'price' => 140000, 'city' => 'Klari', 'condition' => 'like_new', 'status' => 'available'],
+            ['title' => 'Folding Outdoor Party Table Set', 'slug' => 'folding-party-table-set', 'category' => 'event-party-equipment', 'price' => 55000, 'city' => 'Rengasdengklok', 'condition' => 'good', 'status' => 'available'],
+
+            // Music & Furniture
+            ['title' => 'Roland Keyboard FP-30X Stage', 'slug' => 'roland-keyboard-fp-30x', 'category' => 'music', 'price' => 130000, 'city' => 'Telukjambe Barat', 'condition' => 'like_new', 'status' => 'available'],
+            ['title' => 'Yamaha Acoustic Guitar Bundle', 'slug' => 'yamaha-acoustic-guitar', 'category' => 'music', 'price' => 35000, 'city' => 'Kotabaru', 'condition' => 'like_new', 'status' => 'available'],
+            ['title' => 'Secretlab Ergonomic Work Chair', 'slug' => 'secretlab-gaming-chair', 'category' => 'furniture', 'price' => 60000, 'city' => 'Telukjambe Timur', 'condition' => 'good', 'status' => 'available'],
         ];
 
         foreach ($items as $index => $data) {
@@ -55,26 +77,30 @@ class DemoItemSeeder extends Seeder
             }
 
             $owner = $owners[$index % $owners->count()];
-            $slug = Str::slug($data['title']);
+            $slug = $data['slug'] ?? Str::slug($data['title']);
             $realJpgPath = "items/real-{$slug}.jpg";
-            $svgPath = "items/demo-{$slug}.svg";
 
-            $item = Item::updateOrCreate(
+            $item = Item::withTrashed()->updateOrCreate(
                 ['slug' => $slug],
                 [
                     'owner_id' => $owner->id,
                     'category_id' => $category->id,
                     'title' => $data['title'],
-                    'description' => "Well-maintained {$data['title']} ready for daily rental in {$data['city']}. Ideal for creative projects, events, or weekend trips.",
+                    'description' => "[Demo Seed Data] Sample {$data['title']} listing placed around {$data['city']}, Karawang, West Java for platform demonstration.",
                     'price_per_day' => $data['price'],
                     'deposit_amount' => $data['price'] * 2,
                     'condition' => $data['condition'],
                     'location_city' => $data['city'],
-                    'status' => 'available',
+                    // Reset pickup coordinates cleanly so DemoMapLocationsSeeder assigns exact Karawang public hubs
+                    'latitude' => null,
+                    'longitude' => null,
+                    'pickup_location' => null,
+                    'location_description' => null,
+                    'status' => $data['status'],
                     'min_rental_days' => 1,
                     'max_rental_days' => 14,
-                    'rules' => 'Handle with care. Return on agreed time. Direct payment with Owner.',
-                    'views_count' => 25 + ($index * 9),
+                    'rules' => 'Demo rules: Direct handover at public Karawang hub upon Owner approval.',
+                    'views_count' => 25 + ($index * 7),
                 ]
             );
 
@@ -90,22 +116,6 @@ class DemoItemSeeder extends Seeder
                         'sort_order' => 0,
                     ]);
                 }
-            } elseif (! $item->photos()->exists()) {
-                $svg = <<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
-  <rect width="640" height="480" fill="{$data['color']}"/>
-  <rect x="28" y="28" width="584" height="424" fill="none" stroke="#F5E642" stroke-width="2"/>
-  <text x="320" y="220" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#FFFFFF" text-anchor="middle">{$data['title']}</text>
-  <text x="320" y="262" font-family="Arial, sans-serif" font-size="16" fill="#F5E642" text-anchor="middle">U.N.O • {$category->name} • {$data['city']}</text>
-</svg>
-SVG;
-                Storage::disk('public')->put($svgPath, $svg);
-                ItemPhoto::create([
-                    'item_id' => $item->id,
-                    'photo_path' => $svgPath,
-                    'is_primary' => true,
-                    'sort_order' => 0,
-                ]);
             }
         }
     }

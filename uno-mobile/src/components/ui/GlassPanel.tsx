@@ -38,7 +38,7 @@ export function GlassPanel({
             Platform.OS === 'android'
               ? isLight
                 ? 'rgba(255, 255, 255, 0.90)'
-                : 'rgba(31, 31, 31, 0.90)'
+                : 'rgba(69, 28, 39, 0.92)'
               : isLight
                 ? UnoPalette.glassLight
                 : UnoPalette.glassDark,

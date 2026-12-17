@@ -47,6 +47,17 @@ class Category extends Model
             return [asset('images/products/mountain-bike.jpg')];
         }
 
+        if (str_contains($key, 'event') || str_contains($key, 'party')) {
+            return [
+                asset('images/products/projector.jpg'),
+                asset('images/products/portable-speaker.jpg'),
+            ];
+        }
+
+        if (str_contains($key, 'household') || str_contains($key, 'appliance')) {
+            return [asset('images/products/portable-speaker.jpg')];
+        }
+
         if (str_contains($key, 'tool') || str_contains($key, 'equipment')) {
             return [asset('images/products/cordless-drill.jpg')];
         }
@@ -73,10 +84,6 @@ class Category extends Model
 
         if (str_contains($key, 'travel')) {
             return [asset('images/products/suitcase.jpg')];
-        }
-
-        if (str_contains($key, 'event') || str_contains($key, 'party')) {
-            return [asset('images/products/projector.jpg')];
         }
 
         return [asset('images/products/portable-speaker.jpg')];

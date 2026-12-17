@@ -62,6 +62,8 @@
                         <input type="number" name="max_rental_days" value="{{ old('max_rental_days', $item->max_rental_days) }}" class="form-control" min="1" required>
                     </div>
 
+                    <x-owner-location-picker :item="$item" />
+
                     <div class="col-12">
                         <label class="form-label fw-semibold small">Description</label>
                         <textarea name="description" rows="4" class="form-control" required>{{ old('description', $item->description) }}</textarea>
@@ -151,3 +153,9 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+@if (file_exists(public_path('build/manifest.json')))
+    @vite(['resources/js/uno-maps.js'])
+@endif
+@endpush

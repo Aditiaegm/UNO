@@ -5,45 +5,43 @@
 @section('full_layout')
 <div class="container-fluid min-vh-100 p-0">
     <div class="row g-0 min-vh-100">
-        {{-- Left Editorial Visual --}}
-        <div class="col-lg-5 d-none d-lg-flex flex-column justify-content-between bg-uno-dark text-white p-5">
+        {{-- Left Oxblood Editorial Brand Panel --}}
+        <div class="col-lg-5 d-none d-lg-flex flex-column justify-content-between uno-oxblood-panel rounded-0 border-0 p-5">
             <div>
-                <a href="{{ route('home') }}" class="uno-brand text-white">
-                    <span class="uno-brand-badge">U</span>
-                    <span class="text-white">U.N.O</span>
+                <a href="{{ route('home') }}" class="uno-brand text-white" aria-label="U.N.O Home">
+                    <x-uno-logo variant="horizontal" size="md" theme="dark" :animated="true" />
                 </a>
             </div>
 
             <div class="my-auto py-4">
-                <div class="uno-eyebrow text-warning mb-3">JOIN THE COMMUNITY</div>
+                <div class="uno-eyebrow-rose mb-3">JOIN THE COMMUNITY</div>
                 <h1 class="uno-display-xl text-white mb-4">
-                    USE MORE.<br>
-                    <span class="px-3 py-1 rounded-3 d-inline-block mt-1" style="background-color: #F5E642; color: #1F1F1F;">OWN LESS.</span>
+                    Access More,<br>
+                    <span class="px-3 py-1 rounded-3 d-inline-block mt-2" style="background-color: var(--uno-rose); color: var(--uno-oxblood);">Own Less.</span>
                 </h1>
-                <p class="small text-white-50 mb-4" style="max-width: 380px;">
-                    Every member starts with Renter access. Once you're ready to share your gear, apply to Become an Owner from the same account.
+                <p class="small mb-4" style="max-width: 390px; color: rgba(242, 234, 223, 0.78);">
+                    Start renting verified items immediately. Whenever you are ready to list your belongings, activate Owner mode from the same account.
                 </p>
 
                 @if ($showcaseItem)
-                    <div class="uno-card overflow-hidden border-0" style="max-width: 380px;">
+                    <div class="uno-card overflow-hidden border-0" style="max-width: 390px;">
                         <img src="{{ $showcaseItem->displayImageUrl() }}"
                              alt="{{ $showcaseItem->title }}" class="w-100 object-fit-cover" style="height: 190px;">
                     </div>
                 @endif
             </div>
 
-            <div class="small text-white-50">
+            <div class="small" style="color: rgba(242, 234, 223, 0.65);">
                 Direct agreements &bull; KTP-verified community.
             </div>
         </div>
 
         {{-- Right Register Form --}}
         <div class="col-lg-7 d-flex align-items-center justify-content-center bg-uno-cream p-4 p-md-5">
-            <div class="w-100" style="max-width: 480px;">
+            <div class="w-100" style="max-width: 490px;">
                 <div class="mb-4 d-lg-none">
-                    <a href="{{ route('home') }}" class="uno-brand">
-                        <span class="uno-brand-dot"></span>
-                        <span>U.N.O</span>
+                    <a href="{{ route('home') }}" class="uno-brand" aria-label="U.N.O Home">
+                        <x-uno-logo variant="horizontal" size="sm" theme="light" />
                     </a>
                 </div>
 
@@ -52,7 +50,7 @@
 
                 <x-alert />
 
-                <form method="POST" action="{{ route('register.post') }}" class="uno-card p-4">
+                <form method="POST" action="{{ route('register.post') }}" class="uno-card p-4 p-md-5" data-submit-loading>
                     @csrf
 
                     <div class="mb-3">
@@ -72,18 +70,28 @@
                         </div>
                         <div class="col-md-6">
                             <label for="city" class="form-label">City</label>
-                            <input type="text" id="city" name="city" value="{{ old('city') }}" class="form-control" placeholder="Jakarta">
+                            <input type="text" id="city" name="city" value="{{ old('city') }}" class="form-control" placeholder="Karawang">
                         </div>
                     </div>
 
                     <div class="row g-2 mb-3">
                         <div class="col-md-6">
                             <label for="password" class="form-label">Password</label>
-                            <input type="password" id="password" name="password" class="form-control" required>
+                            <div class="input-group">
+                                <input type="password" id="password" name="password" class="form-control" required>
+                                <button type="button" class="btn btn-uno-outline px-2" data-toggle-password="password" aria-label="Show password">
+                                    <i data-lucide="eye" style="width: 15px; height: 15px;"></i>
+                                </button>
+                            </div>
                         </div>
                         <div class="col-md-6">
                             <label for="password_confirmation" class="form-label">Confirm Password</label>
-                            <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" required>
+                            <div class="input-group">
+                                <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" required>
+                                <button type="button" class="btn btn-uno-outline px-2" data-toggle-password="password_confirmation" aria-label="Show password">
+                                    <i data-lucide="eye" style="width: 15px; height: 15px;"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -98,7 +106,7 @@
 
                     <div class="text-center small text-uno-muted">
                         Already have an account?
-                        <a href="{{ route('login') }}" class="text-dark fw-semibold text-decoration-none">Sign in</a>
+                        <a href="{{ route('login') }}" class="text-uno-wine fw-semibold text-decoration-none">Sign In</a>
                     </div>
                 </form>
             </div>
